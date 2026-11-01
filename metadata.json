@@ -1,0 +1,6 @@
+{
+  "name": "Cluck Armada: Cyber Salvage",
+  "description": "Game bắn súng không gian lấy cảm hứng từ Chicken Invaders với cơ chế thu thập linh kiện mô-đun rơi ra để lắp ráp, nâng cấp tàu vũ trụ và kích hoạt hợp nhất vũ khí.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

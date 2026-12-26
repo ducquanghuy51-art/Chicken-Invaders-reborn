@@ -1,6 +1,7 @@
 import { drawGlowCircle, getGlowSprite } from './renderCache';
 import { drawBossVisuals } from './bossVisuals';
 import { drawLootVisual } from './lootVisuals';
+import { drawCuteChicken } from './cuteChickens';
 import { ELEMENT_META, RARITY_META } from './salvageData';
 import {
   EnemyEntity,
@@ -1485,6 +1486,8 @@ export function drawCyberChicken(
   ctx.translate(enemy.x, enemy.y);
 
   const r = enemy.radius;
+
+  if (drawCuteChicken(ctx, enemy, time)) { ctx.restore(); return; }
 
   // ==================== CUTE CLASSIC SOLDIER CHICKENS ====================
   if (!enemy.isBoss) {

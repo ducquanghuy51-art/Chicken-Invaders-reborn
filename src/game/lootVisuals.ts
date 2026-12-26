@@ -96,6 +96,34 @@ function drawDrumstick(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = '#b5ffd1'; ctx.fillRect(11, -13, 2, 6); ctx.fillRect(9, -11, 6, 2);
 }
 
+function drawHealingGift(ctx: CanvasRenderingContext2D) {
+  ctx.save(); ctx.lineJoin = 'round';
+  // A small isometric parcel with a satin ribbon and a drumstick seal.
+  polygon(ctx, [[-15,-8],[0,-1],[0,16],[-15,8]]);
+  ctx.fillStyle = gradient(ctx, -15, -8, 1, 16, [[0,'#ffe3a0'],[.4,'#ef9e43'],[1,'#a84d29']]); ctx.fill();
+  ctx.strokeStyle = '#7e452b'; ctx.lineWidth = 1; ctx.stroke();
+  polygon(ctx, [[0,-1],[16,-9],[16,8],[0,16]]);
+  ctx.fillStyle = gradient(ctx, 0, -2, 16, 13, [[0,'#d4813d'],[.55,'#aa542c'],[1,'#773824']]); ctx.fill(); ctx.stroke();
+  polygon(ctx, [[-16,-9],[0,-17],[17,-10],[1,-2]]);
+  ctx.fillStyle = gradient(ctx, -10, -17, 9, -2, [[0,'#fff4bf'],[.5,'#ffc96b'],[1,'#e78a3e']]); ctx.fill(); ctx.stroke();
+  const ribbon = gradient(ctx, -7, -16, 4, 13, [[0,'#bcffe0'],[.25,'#63dfaa'],[.6,'#159473'],[1,'#12654e']]);
+  polygon(ctx, [[-9,-11],[-5,-13],[10,-7],[6,-5]]); ctx.fillStyle = ribbon; ctx.fill();
+  polygon(ctx, [[-9,-6],[-5,-4],[-5,13],[-9,11]]); ctx.fill();
+  ctx.strokeStyle = '#087558'; ctx.lineWidth = .7; ctx.stroke();
+  for (const side of [-1,1]) {
+    ctx.beginPath(); ctx.moveTo(0,-12); ctx.bezierCurveTo(side*3,-22,side*10,-22,side*8,-17);
+    ctx.quadraticCurveTo(side*5,-12,0,-12); ctx.fillStyle = ribbon; ctx.fill(); ctx.strokeStyle = '#178563'; ctx.lineWidth = .8; ctx.stroke();
+  }
+  ellipseSeal(ctx, 0, -12);
+  ctx.save(); ctx.translate(7,5); ctx.scale(.42,.42); drawDrumstick(ctx); ctx.restore();
+  ctx.restore();
+}
+
+function ellipseSeal(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#b3f8cf'; ctx.fill();
+  ctx.strokeStyle = '#18815e'; ctx.lineWidth = .8; ctx.stroke();
+}
+
 function sprite(style: LootStyle, color: string, rank: number): HTMLCanvasElement | null {
   const key = [style.kind, style.element, style.slot, style.rarity, style.tier].join(':');
   const cached = sprites.get(key); if (cached) return cached;
@@ -107,7 +135,7 @@ function sprite(style: LootStyle, color: string, rank: number): HTMLCanvasElemen
   halo.addColorStop(0, `${color}85`); halo.addColorStop(.43, `${color}35`); halo.addColorStop(1, `${color}00`);
   ctx.fillStyle = halo; ctx.fillRect(-28, -28, 56, 56);
   if (style.kind === 'SALVAGE_PART') drawModule(ctx, style, color, rank);
-  else if (style.kind === 'DRUMSTICK') drawDrumstick(ctx);
+  else if (style.kind === 'DRUMSTICK') drawHealingGift(ctx);
   else {
     hex(ctx, 13, Math.PI / 6); ctx.fillStyle = '#26384c'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
     polygon(ctx, [[0, -10], [7, -3], [4, 7], [0, 10], [-6, 4], [-7, -3]]);
@@ -141,6 +169,16 @@ export function drawLootVisual(ctx: CanvasRenderingContext2D, drop: FloatingDrop
     const x = Math.cos(a) * (20 + rank), y = Math.sin(a) * 9 + 4;
     const s = 1 + .45 * Math.sin(phase * 2 + n);
     ctx.fillStyle = color; polygon(ctx, [[x, y - s * 1.8], [x + s, y], [x, y + s * 1.8], [x - s, y]]); ctx.fill();
+  }
+  // A brief glint travels over valuable items without obscuring the icon.
+  if (rank >= 2 || drop.kind === 'DRUMSTICK') {
+    const sparkle = Math.pow(Math.max(0, Math.sin(phase * 1.4)), 8);
+    if (sparkle > .05) {
+      ctx.globalAlpha *= sparkle;
+      const x = 12, y = -10, s = 3.5 * sparkle;
+      polygon(ctx, [[x,y-s*1.6],[x+s*.4,y-s*.35],[x+s,y],[x+s*.4,y+s*.35],[x,y+s*1.6],[x-s*.4,y+s*.35],[x-s,y],[x-s*.4,y-s*.35]]);
+      ctx.fillStyle = '#fff5d4'; ctx.fill();
+    }
   }
   ctx.restore();
   ctx.save(); ctx.translate(0, Math.sin(phase) * 1.2); ctx.rotate(Math.sin(phase * .7) * .075);

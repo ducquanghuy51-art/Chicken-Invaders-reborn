@@ -293,6 +293,8 @@ export default function App() {
   };
 
   const handleUnequipSlot = (slot: SlotType) => {
+    // The main cannon is required by the flight and ship renderers.
+    if (slot === 'primaryWeapon') return;
     const equipped = loadout[slot];
     if (!equipped) return;
     setInventory((prev) => [equipped, ...prev]);

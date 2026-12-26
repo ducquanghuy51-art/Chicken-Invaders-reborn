@@ -9,7 +9,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
-import { mapPointerToPlayfield } from '../game/touchControls';
+import { getRenderScale, mapPointerToPlayfield } from '../game/touchControls';
 import {
   hapticError,
   hapticHeavy,
@@ -203,8 +203,18 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     const W = 1080;
     const H = 660;
-    canvas.width = W;
-    canvas.height = H;
+    const resizeBackingStore = () => {
+      const rect = canvas.getBoundingClientRect();
+      const scale = getRenderScale(rect.width, window.devicePixelRatio || 1, W);
+      const pixelWidth = Math.round(W * scale);
+      const pixelHeight = Math.round(H * scale);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      }
+    };
+    resizeBackingStore();
     const bgCanvas = getBackgroundCanvas(W, H);
 
     const stars: Star[] = Array.from({ length: 85 }, () => ({
@@ -769,6 +779,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     let cachedRect = canvas.getBoundingClientRect();
     const refreshCanvasRect = () => {
+      resizeBackingStore();
       cachedRect = canvas.getBoundingClientRect();
     };
 

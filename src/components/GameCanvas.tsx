@@ -2395,9 +2395,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   };
 
   return (
-    <div className="game-arena-shell w-full max-w-[1200px] mx-auto px-2 sm:px-4 py-1.5 sm:py-3 flex flex-col gap-1.5 sm:gap-3">
+    <div className="game-arena-shell w-full max-w-[1200px] h-full lg:h-auto mx-auto px-2 sm:px-3 lg:px-4 py-1 lg:py-3 flex flex-col gap-1 lg:gap-3 min-h-0 overflow-hidden lg:overflow-visible">
       {/* High-Clarity Zero-Truncation Top Tactical HUD Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5 lg:gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 sm:px-4 py-1.5 sm:py-2 lg:py-3 shadow-lg items-center">
+      <div className="shrink-0 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-2 lg:gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 sm:px-3 lg:px-4 py-1 lg:py-3 shadow-lg items-center">
         {/* ZONE 1 (Left - 4 Cols): Independent HP & Shield Bars + Wave/Combo Telemetry */}
         <div className="md:col-span-4 flex flex-col gap-1 lg:gap-2">
           {/* Top Row: Wave, Enemies Remaining & Combo Multiplier */}
@@ -2530,7 +2530,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 width: `${hudState.overdriveActive ? 100 : Math.min(100, hudState.overdriveEnergy)}%`,
               }}
             />
-            <span className="relative z-10 whitespace-nowrap">[SPACE] OVERDRIVE</span>
+            <span className="relative z-10 whitespace-nowrap">
+              <span className="hidden lg:inline">[SPACE] </span>OVERDRIVE
+            </span>
             <span className="relative z-10 tabular-nums whitespace-nowrap">
               {hudState.overdriveActive
                 ? 'ĐANG BẬT!'
@@ -2648,29 +2650,29 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
       )}
 
-      {/* Main Arena Canvas Container */}
-      <div className="relative w-full aspect-[1080/660] max-h-[calc(100dvh-96px)] md:max-h-[calc(100dvh-110px)] lg:max-h-[72vh] mx-auto bg-[#090D16] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+      {/* Main Arena Canvas Container — fits 100% inside landscape phone viewport */}
+      <div className="relative flex-1 min-h-0 w-full flex items-center justify-center lg:block lg:flex-none lg:aspect-[1080/660] lg:max-h-[72vh] mx-auto bg-[#090D16] border border-slate-800 rounded-xl lg:rounded-2xl overflow-hidden shadow-2xl">
         <canvas
           ref={canvasRef}
-          className="w-full h-full block cursor-crosshair touch-none"
+          className="block max-w-full max-h-full aspect-[1080/660] w-auto h-full lg:w-full lg:h-full cursor-crosshair touch-none"
         />
 
         {/* Wave Announcement Overlay */}
         {hudState.recentBanner && (
-          <div className="pointer-events-none absolute top-4 sm:top-8 inset-x-0 flex justify-center px-2">
-            <div className="px-4 sm:px-6 py-1.5 sm:py-2.5 bg-slate-950/85 border border-slate-700 rounded-xl text-center">
-              <div className="text-xs sm:text-sm md:text-base font-bold font-display text-amber-400 tracking-wide">
+          <div className="pointer-events-none absolute top-3 sm:top-6 lg:top-8 inset-x-0 flex justify-center px-2">
+            <div className="px-3.5 sm:px-5 lg:px-6 py-1 sm:py-2 lg:py-2.5 bg-slate-950/85 border border-slate-700 rounded-xl text-center">
+              <div className="text-xs sm:text-sm lg:text-base font-bold font-display text-amber-400 tracking-wide">
                 {hudState.recentBanner}
               </div>
-              <div className="hidden sm:block text-xs text-slate-400 mt-0.5">
+              <div className="hidden lg:block text-xs text-slate-400 mt-0.5">
                 Nhả chuột bắn hoặc nhấn giữ [Shift / E] để bật Tia Nam Châm hút Linh Kiện rơi ra
               </div>
             </div>
           </div>
         )}
 
-        {/* Mobile Touch Controls Overlay (hidden on desktop md+) */}
-        <div className="md:hidden absolute bottom-2 left-2 flex items-center gap-2 z-20">
+        {/* Mobile Touch Controls Overlay (shown on phones & compact screens < lg) */}
+        <div className="lg:hidden absolute bottom-6 left-3 flex items-center gap-2 z-20">
           <button
             type="button"
             onTouchStart={(e) => {
@@ -2686,7 +2688,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             onMouseDown={() => setTractorHold(true)}
             onMouseUp={() => setTractorHold(false)}
             onMouseLeave={() => setTractorHold(false)}
-            className={`px-3 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none touch-none ${
+            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none touch-none ${
               tractorHold || hudState.tractorActive
                 ? 'bg-sky-500/35 border-sky-300 text-sky-100'
                 : 'bg-slate-950/75 border-slate-700/80 text-slate-200'
@@ -2702,7 +2704,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               setAutoFire((v) => !v);
               void hapticLight();
             }}
-            className={`px-3 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
+            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
               autoFire
                 ? 'bg-emerald-500/35 border-emerald-400 text-emerald-100'
                 : 'bg-slate-950/75 border-slate-700/80 text-slate-300'
@@ -2713,12 +2715,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           </button>
         </div>
 
-        <div className="md:hidden absolute bottom-2 right-2 flex items-center gap-2 z-20">
+        <div className="lg:hidden absolute bottom-6 right-3 flex items-center gap-2 z-20">
           <button
             type="button"
             onClick={() => triggerOverdriveRef.current()}
             disabled={!canOverdrive}
-            className={`px-3.5 py-2 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
+            className={`px-3.5 py-1.5 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
               hudState.overdriveActive
                 ? 'bg-amber-500/50 border-amber-200 text-white'
                 : canOverdrive
@@ -2738,7 +2740,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         {/* Bottom Tactical Controls Bar inside Canvas Footer (desktop) */}
-        <div className="pointer-events-none hidden md:flex absolute bottom-3 inset-x-4 items-center justify-between text-xs text-slate-400">
+        <div className="pointer-events-none hidden lg:flex absolute bottom-3 inset-x-4 items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-3 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800/80">
             <span>Di chuyển: Chuột / WASD</span>
             <span>·</span>

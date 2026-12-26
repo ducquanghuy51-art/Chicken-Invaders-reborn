@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { ELEMENT_META } from './salvageData';
 import type { HullChassis, ShipLoadout } from './types';
+import { buildTitan, buildValkyrie } from './starshipVariants';
+import { addShipMarkings } from './shipMarkings';
 
 // A single offscreen renderer serves both the arena and the hangar. The game
 // remains a 2D simulation; the model is composited at its existing coordinates.
@@ -65,7 +67,7 @@ function createStudio(): Studio | null {
   }
 }
 
-function buildModel(chassis: HullChassis, loadout: ShipLoadout): Model {
+function buildVanguard(chassis: HullChassis, loadout: ShipLoadout): Model {
   const group = new THREE.Group();
   const turbines: THREE.Group[] = [];
   const core = new THREE.Group();
@@ -104,6 +106,12 @@ function buildModel(chassis: HullChassis, loadout: ShipLoadout): Model {
     : chassis.id === 'TITAN'
       ? [[8, 12], [35, 4], [38, -13], [26, -23], [8, -17]]
       : [[8, 13], [33, -5], [36, -17], [23, -22], [8, -15]];
+  // Vanguard's swept delta has a raised dorsal spine and layered trailing fins.
+  for (const side of [-1, 1]) {
+    plate(mirrored([[12, -12], [20, -15], [26, -27], [19, -25]], side), -1, 2.2, dark, 0.45);
+    plate(mirrored([[16, -15], [20, -17], [23, -23]], side), 1.4, 0.6, trim, 0.2);
+    plate(mirrored([[8, 24], [15, 16], [12, 13], [7, 18]], side), 0.5, 1.3, lightArmor, 0.4);
+  }
   for (const side of [-1, 1]) {
     plate(mirrored(wing.map(([x, y]) => [x * wide, y]), side), -3, 3, dark, 0.8);
     plate(mirrored([[12, 7], [29 * wide, chassis.id === 'VALKYRIE' ? 20 : -4], [31 * wide, -13], [20, -17], [11, -10]], side), 0.6, 1.3, armor);
@@ -194,6 +202,13 @@ function buildModel(chassis: HullChassis, loadout: ShipLoadout): Model {
   return { group, turbines, core };
 }
 
+function buildModel(chassis: HullChassis, loadout: ShipLoadout): Model {
+  const model = chassis.id === 'VALKYRIE' ? buildValkyrie(chassis, loadout)
+    : chassis.id === 'TITAN' ? buildTitan(chassis, loadout) : buildVanguard(chassis, loadout);
+  addShipMarkings(model.group, chassis.id);
+  return model;
+}
+
 function disposeModel(model: Model) {
   const materials = new Set<THREE.Material>();
   model.group.traverse(obj => {
@@ -202,7 +217,10 @@ function disposeModel(model: Model) {
       (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach((m: THREE.Material) => materials.add(m));
     }
   });
-  materials.forEach(m => m.dispose());
+  materials.forEach(m => {
+    if ('map' in m && m.map instanceof THREE.Texture) m.map.dispose();
+    m.dispose();
+  });
 }
 
 export function renderShipModel(chassis: HullChassis, loadout: ShipLoadout, time: number, bank: number, overdrive: boolean): HTMLCanvasElement | null {
@@ -228,7 +246,8 @@ export function renderShipModel(chassis: HullChassis, loadout: ShipLoadout, time
       if (studio.active) studio.scene.remove(studio.active.group);
       studio.scene.add(model.group);
       studio.active = model;
-      model.group.rotation.set(-0.22 + Math.sin(time * 1.6) * 0.025, bank * 1.6, bank * -0.2);
+      const agility = chassis.id === 'VALKYRIE' ? 2.1 : chassis.id === 'TITAN' ? 0.9 : 1.6;
+      model.group.rotation.set(-0.22 + Math.sin(time * 1.6) * 0.025, bank * agility, bank * -0.2);
       model.turbines.forEach(t => { t.rotation.z = time * (overdrive ? 18 : 8); });
       model.core.rotation.z = time * (overdrive ? 5 : 2);
       studio.renderer.render(studio.scene, studio.camera);

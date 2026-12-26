@@ -38,9 +38,11 @@ export function drawModularShip(
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const engineColor = overdrive > 0 ? '#ffb43b' : chassis.primaryColor;
-  for (const ex of [-10, 10]) {
+  const engines = chassis.id === 'TITAN' ? [[-10, 30], [0, 30], [10, 30]]
+    : chassis.id === 'VALKYRIE' ? [[-22, 23], [22, 23]] : [[-10, 27], [10, 27]];
+  for (const [ex, ey] of engines) {
     ctx.save();
-    ctx.translate(ex, 27);
+    ctx.translate(ex, ey);
     ctx.scale(0.7, 2.2 + Math.sin(time * 22 + ex) * 0.15);
     glow(0, 0, overdrive > 0 ? 14 : 10, engineColor);
     ctx.restore();
@@ -58,12 +60,14 @@ export function drawModularShip(
   }
   if (shieldRatio > 0.02) {
     ctx.save();
-    ctx.strokeStyle = `rgba(87, 207, 255, ${0.18 + shieldRatio * 0.32})`;
+    const shieldColor = chassis.id === 'TITAN' ? '62, 230, 169' : chassis.id === 'VALKYRIE' ? '255, 185, 75' : '87, 207, 255';
+    ctx.strokeStyle = `rgba(${shieldColor}, ${0.18 + shieldRatio * 0.32})`;
     ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.ellipse(0, -1, 40, 46, 0, 0, Math.PI * 2); ctx.stroke();
+    const shieldWidth = chassis.id === 'TITAN' ? 47 : 40;
+    ctx.beginPath(); ctx.ellipse(0, -1, shieldWidth, 46, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([4, 9]);
     ctx.lineDashOffset = -time * 12;
-    ctx.beginPath(); ctx.ellipse(0, -1, 43, 48, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -1, shieldWidth + 3, 48, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   ctx.restore();

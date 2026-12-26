@@ -34,6 +34,7 @@ import {
 import {
   computeShipMetrics,
   ELEMENT_META,
+  RARITY_META,
   ENEMY_PROFILES,
   generateRandomSalvageDrop,
   SLOT_LABELS,
@@ -1151,6 +1152,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const collectSalvagePart = (part: SalvagePart) => {
       soundEngine.playSalvagePickup(true);
       void hapticSuccess();
+      const rarityColor = RARITY_META[part.rarity].color;
+      if (part.rarity === 'EPIC' || part.rarity === 'RELIC') {
+        shockwaves.push({
+          x: ship.x, y: ship.y, radius: 5, maxRadius: part.rarity === 'RELIC' ? 95 : 65,
+          color: rarityColor, alpha: 0.9, lineWidth: 2, hexagonal: true,
+        });
+      }
       const curLoadout = propsRef.current.loadout;
       const existing = curLoadout[part.slot];
 
@@ -1160,7 +1168,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         spawnParticles(
           ship.x,
           ship.y - 24,
-          '#38BDF8',
+          rarityColor,
           22,
           `+GẮN MỚI: ${part.name.toUpperCase()}!`,
           true,
@@ -1197,7 +1205,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       spawnParticles(
         ship.x,
         ship.y - 24,
-        '#F59E0B',
+        rarityColor,
         18,
         `THU THẬP: ${part.name} (NHẤN [F] ĐỂ GẮN NGAY)`,
         true,
@@ -2106,7 +2114,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               ship.hp = Math.min(curMetrics.maxHp, ship.hp + (d.healAmount || 8));
               ship.overdriveEnergy = Math.min(100, ship.overdriveEnergy + 8);
               propsRef.current.onScoreAndScrapChange(75, d.scrapAmount || 6, 0);
-              spawnParticles(ship.x, ship.y, '#FBBF24', 10, '+8 HP · +6 SCRAP', true, 42);
+              spawnParticles(ship.x, ship.y, '#FBBF24', 14, '+8 HP · +6 SCRAP', true, 48);
             }
             drops.splice(i, 1);
           }

@@ -1,5 +1,6 @@
 import { drawGlowCircle, getGlowSprite } from './renderCache';
 import { drawBossVisuals } from './bossVisuals';
+import { drawLootVisual } from './lootVisuals';
 import { ELEMENT_META, RARITY_META } from './salvageData';
 import {
   EnemyEntity,
@@ -2327,70 +2328,7 @@ export function drawFloatingDrop(
   drop: FloatingDrop,
   time: number
 ) {
-  ctx.save();
-  ctx.translate(drop.x, drop.y);
-
-  if (drop.kind === 'SALVAGE_PART' && drop.part) {
-    const elemMeta = ELEMENT_META[drop.part.element];
-    const rarityMeta = RARITY_META[drop.part.rarity];
-    const pulse = 1 + Math.sin(time * 8) * 0.08;
-    ctx.scale(pulse, pulse);
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    drawGlowCircle(ctx, 0, 0, 26, `${rarityMeta.color}55`, `${rarityMeta.color}20`, 'rgba(0,0,0,0)', 0.5);
-    ctx.restore();
-
-    drawHexagonPath(ctx, 16);
-    ctx.fillStyle = '#0F172A';
-    ctx.fill();
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = rarityMeta.color;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-    ctx.fillStyle = elemMeta.color;
-    ctx.fill();
-
-    ctx.font = '700 10px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#F8FAFC';
-    const slotTag =
-      drop.part.slot === 'primaryWeapon'
-        ? 'PHÁO'
-        : drop.part.slot === 'reactorCore'
-          ? 'LÕI'
-          : 'CÁNH';
-    ctx.fillText(`${slotTag} C${drop.part.tier}`, 0, -21);
-  } else if (drop.kind === 'DRUMSTICK') {
-    ctx.rotate(Math.sin(time * 5 + drop.x) * 0.25);
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(4, 4);
-    ctx.lineTo(11, 11);
-    ctx.stroke();
-
-    ctx.fillStyle = '#D97706';
-    ctx.strokeStyle = '#FBBF24';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(-2, -2, 9, 6.5, Math.PI / 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  } else if (drop.kind === 'SCRAP_CORE') {
-    ctx.rotate(time * 3);
-    ctx.fillStyle = '#38BDF8';
-    ctx.strokeStyle = '#E0F2FE';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.rect(-6, -6, 12, 12);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  ctx.restore();
+  drawLootVisual(ctx, drop, time);
 }
 
 export function drawProjectile(

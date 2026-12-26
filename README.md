@@ -4,6 +4,15 @@ Game bắn súng không gian bằng React, TypeScript, Vite, Canvas 2D và Web A
 
 ## Tính năng
 
+Trang chủ dùng cảnh vũ trụ và minh họa riêng cho ba chiến cơ. Tiêu đề dùng
+**Exo 2** với nét hình học đậm, nội dung dùng **Be Vietnam Pro** để hiển thị
+dấu tiếng Việt rõ ràng. Phông và hình được đóng gói sẵn để dùng ngoại tuyến.
+Tiêu đề co giãn khoảng 56–131 px trên màn hình lớn và 41–70 px khi
+điện thoại nằm ngang. Nội dung chính khoảng 14–19 px, nhãn phụ khoảng 11–13 px.
+Giấy phép phông SIL OFL nằm trong `public/fonts/`.
+Tham khảo [Exo 2](https://github.com/google/fonts/tree/main/ofl/exo2) và
+[Be Vietnam Pro](https://github.com/google/fonts/tree/main/ofl/bevietnampro).
+
 - Ba thân tàu, bốn khe linh kiện, 17 bản thiết kế và sáu tổ hợp vũ khí.
 - Bảy loại địch, hai boss, nhặt và nâng cấp linh kiện giữa các đợt.
 - Lưu tiến trình, điểm cao, trang bị và âm thanh trên thiết bị. Game tự tạm dừng khi chuyển ứng dụng và hỗ trợ nút Back.

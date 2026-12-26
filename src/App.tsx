@@ -9,14 +9,9 @@ import { App as CapApp } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import {
-  BookOpen,
-  Cpu,
-  Play,
   RotateCcw,
-  Trophy,
   Volume2,
   VolumeX,
-  Wrench,
 } from 'lucide-react';
 import { soundEngine } from './audio/soundEngine';
 import { hapticLight, hapticMedium } from './utils/haptics';
@@ -24,17 +19,14 @@ import { CodexModal } from './components/CodexModal';
 import { GameCanvas } from './components/GameCanvas';
 import { WaveSummaryDialog } from './components/WaveSummaryDialog';
 import { HangarModal } from './components/HangarModal';
-import { ShipPreviewCanvas } from './components/ShipPreviewCanvas';
+import { CinematicHome } from './components/CinematicHome';
 import {
   computeSalvageScrapValue,
-  computeShipMetrics,
   createPartFromBlueprint,
   createStarterLoadout,
-  ELEMENT_META,
   HULL_CHASSIS_LIST,
   PART_BLUEPRINTS,
   previewFusionResult,
-  SLOT_LABELS,
 } from './game/salvageData';
 import {
   GameState,
@@ -275,7 +267,6 @@ export default function App() {
     void hapticLight();
   };
 
-  const metrics = computeShipMetrics(chassis, loadout, hullUpgrades);
 
   // Handlers for Hangar & Salvage
   const handleEquipPart = (part: SalvagePart) => {
@@ -427,204 +418,13 @@ export default function App() {
         }`}
       >
         {gameState === 'TITLE_MENU' && (
-          <div className="w-full h-full max-w-[1280px] mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col gap-2.5 sm:gap-3.5 min-h-0">
-            {/* Compact Native Game Top HUD Bar */}
-            <div className="flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-500/25 to-amber-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
-                  <span className="text-sm sm:text-base font-black font-display text-amber-400">
-                    CI
-                  </span>
-                </div>
-                <div className="min-w-0 leading-tight">
-                  <div className="text-sm sm:text-base font-extrabold font-display tracking-wide text-slate-100 truncate">
-                    Chicken Invaders Reborn
-                  </div>
-                  <div className="text-xs font-mono text-amber-400/90 uppercase tracking-wider">
-                    Wave {wave} · Cyber Salvage
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/35 font-mono text-xs sm:text-xs font-bold text-amber-400 tabular-nums">
-                  <Cpu className="w-3.5 h-3.5 shrink-0" />
-                  <span>{scrap.toLocaleString()}</span>
-                </div>
-                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 font-mono text-xs sm:text-xs font-bold text-emerald-400 tabular-nums">
-                  <Trophy className="w-3.5 h-3.5 shrink-0" />
-                  <span>{highScore.toLocaleString()}</span>
-                </div>
-                <button data-ui-button="standard"
-                  onClick={() => setShowCodex(true)}
-                  aria-label="Cẩm nang"
-                  title="Cẩm nang"
-                  className="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-slate-700/80 cursor-pointer"
-                >
-                  <BookOpen className="w-4 h-4" />
-                </button>
-                <button data-ui-button="standard"
-                  onClick={toggleMute}
-                  aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                  title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-                  className="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 cursor-pointer"
-                >
-                  {muted ? (
-                    <VolumeX className="w-4 h-4 text-slate-400" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-emerald-400" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Full-Viewport Landscape Game Lobby */}
-            <div className="lobby-layout flex-1 min-h-0 grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
-              {/* Left Stage: Live Ship Showcase + Compact 3-Hull Picker */}
-              <div className="lobby-stage col-span-7 flex flex-col gap-2 min-h-0">
-                <ShipPreviewCanvas
-                  chassis={chassis}
-                  loadout={loadout}
-                  scale={2.65}
-                  compact={true}
-                  className="flex-1 min-h-0"
-                  heightClass="h-full"
-                />
-
-                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
-                  {HULL_CHASSIS_LIST.map((item) => {
-                    const isSelected = item.id === chassis.id;
-                    return (
-                      <button data-ui-button="standard"
-                        key={item.id}
-                        onClick={() => {
-                          setChassis(item);
-                          void hapticLight();
-                        }}
-                        className={`px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-left transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-sky-500/15 border-sky-400 text-slate-100'
-                            : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className="text-xs sm:text-xs font-bold truncate">
-                          {item.name}
-                        </div>
-                        <div className="text-xs text-slate-400 font-mono tabular-nums">
-                          HP {item.baseHp} · K {item.baseShield}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Right Column: Action Hub + 2x2 Equipped Loadout */}
-              <div className="lobby-actions col-span-5 flex flex-col justify-center gap-2.5 sm:gap-4 bg-slate-900/75 border border-slate-800/90 rounded-2xl p-2.5 sm:p-5 min-h-0">
-                {/* Primary Play Button */}
-                <button data-ui-button="standard"
-                  onClick={() => {
-                    void hapticLight();
-                    handleContinueCampaign();
-                  }}
-                  className="lobby-primary w-full rounded-xl cursor-pointer shrink-0"
-                >
-                  <span className="lobby-play-icon"><Play className="w-5 h-5 fill-current" /></span>
-                  <span className="lobby-play-copy">
-                    <strong>{wave > 1 ? 'Tiếp tục' : 'Chơi ngay'}</strong>
-                    <small>Đợt {wave}</small>
-                  </span>
-                </button>
-
-                {/* Secondary Action Row */}
-                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 shrink-0">
-                  <button data-ui-button="standard"
-                    onClick={() => {
-                      void hapticLight();
-                      openHangar();
-                    }}
-                    className="py-2 sm:py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer whitespace-nowrap"
-                  >
-                    <Wrench className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                    <span>Xưởng ({inventory.length})</span>
-                  </button>
-
-                  {wave > 1 ? (
-                    <button data-ui-button="standard"
-                      onClick={() => {
-                        void hapticLight();
-                        handleRestartFull();
-                      }}
-                      className="py-2 sm:py-2.5 px-2 bg-slate-950 hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-800 cursor-pointer whitespace-nowrap"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>Chơi Mới</span>
-                    </button>
-                  ) : (
-                    <button data-ui-button="standard"
-                      onClick={() => setShowCodex(true)}
-                      className="py-2 sm:py-2.5 px-2 bg-slate-950 hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-800 cursor-pointer whitespace-nowrap"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>Cẩm Nang</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Compact 2x2 Equipped Module Slots */}
-                <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                  {(
-                    [
-                      'primaryWeapon',
-                      'leftWingModule',
-                      'rightWingModule',
-                      'reactorCore',
-                    ] as const
-                  ).map((slotKey) => {
-                    const part = loadout[slotKey];
-                    return (
-                      <button data-ui-button="standard"
-                        key={slotKey}
-                        onClick={() => openHangar()}
-                        className="p-2 sm:p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex flex-col justify-center cursor-pointer min-w-0"
-                      >
-                        <div className="flex items-center justify-between gap-1 text-xs text-slate-400">
-                          <span className="truncate">{SLOT_LABELS[slotKey].short}</span>
-                          {part && (
-                            <span className="font-mono text-amber-400 shrink-0">
-                              C{part.tier}
-                            </span>
-                          )}
-                        </div>
-                        {part ? (
-                          <div
-                            className={`text-xs sm:text-xs font-bold truncate mt-0.5 ${ELEMENT_META[part.element].textClass}`}
-                          >
-                            {ELEMENT_META[part.element].name}
-                          </div>
-                        ) : (
-                          <div className="text-xs text-slate-600 mt-0.5">
-                            Trống
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Compact Telemetry Strip */}
-                <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between text-xs sm:text-xs text-slate-300 font-mono tabular-nums shrink-0">
-                  <span>DMG {metrics.totalDamage}</span>
-                  <span>·</span>
-                  <span>HÚT {metrics.tractorRadius}m</span>
-                  <span>·</span>
-                  <span className="text-emerald-400">
-                    {metrics.activeSynergies.length} HỢP NHẤT
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <CinematicHome chassis={chassis} wave={wave} scrap={scrap}
+            highScore={highScore} muted={muted}
+            onSelectChassis={(hull) => { setChassis(hull); void hapticLight(); }}
+            onPlay={() => { void hapticLight(); handleContinueCampaign(); }}
+            onRestart={() => { void hapticLight(); handleRestartFull(); }}
+            onHangar={() => { void hapticLight(); openHangar(); }}
+            onCodex={() => setShowCodex(true)} onToggleMute={toggleMute}/>
         )}
 
         {arenaActive && (

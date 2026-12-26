@@ -1,0 +1,194 @@
+.cinematic-home {
+  position: relative; isolation: isolate; width: 100%; height: 100%; min-height: 0; overflow: auto;
+  color: #f1f6ff; background: #040c19; scrollbar-color: #40546b #071323;
+}
+.home-backdrop, .home-shade { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.home-backdrop {
+  background: #071424 url('/home/stellar-frontier.webp') center center / cover no-repeat;
+}
+.home-shade {
+  background:
+    linear-gradient(90deg, #040d1bf0 0%, #071223bc 30%, #07132345 53%, transparent 76%),
+    linear-gradient(0deg, #040c19f5 0%, #06122255 17%, transparent 46%, #05102055 100%);
+}
+.home-frame {
+  display: flex; flex-direction: column; min-height: 100%; max-width: 1800px; margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) clamp(22px, 4.3vw, 76px) max(20px, env(safe-area-inset-bottom));
+}
+.home-header, .home-command, .home-header-actions, .home-resource { display: flex; align-items: center; }
+.home-header { justify-content: space-between; gap: 12px; flex: none; }
+.home-command { gap: 11px; }
+.home-insignia {
+  display: grid; place-items: center; width: 43px; height: 43px; flex: none; color: #f2ca83;
+  border: 1px solid #a6824e7a; border-radius: 12px; background: #141c2c9c;
+}
+.home-insignia svg { width: 32px; height: 32px; }
+.home-command > span:last-child, .home-resource span { display: grid; gap: 2px; }
+.home-command strong { font-family: 'Exo 2', sans-serif; font-size: 1.04rem; font-weight: 700; letter-spacing: .025em; }
+.home-command small, .home-resource small { color: #9db1c8; font-size: .71rem; font-weight: 500; }
+.home-header-actions { gap: 8px; }
+.home-resource, .home-icon-btn {
+  min-height: 40px; border: 1px solid #6b87974f; border-radius: 11px; background: #0a192bd4; color: #dbe8f7;
+}
+.home-resource { gap: 8px; padding: 5px 11px; }
+.home-resource > svg { color: #edc47d; }
+.home-resource.score > svg { color: #76d9d7; }
+.home-resource b { font-size: .9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.home-icon-btn { display: grid; place-items: center; width: 42px; color: #a9e7f1; }
+.home-main {
+  display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); align-items: center;
+  flex: 1; min-height: 0; gap: clamp(12px, 2.2vw, 40px); padding: clamp(14px, 2.5vh, 32px) 0 0;
+}
+.home-intro { position: relative; min-width: 0; max-width: 690px; padding: 12px 0; }
+.home-overline, .home-picker-label {
+  display: flex; align-items: center; gap: 9px; color: #e5c188; text-transform: uppercase;
+  font-family: 'Exo 2', sans-serif; font-size: clamp(.68rem, 1vw, .84rem); font-weight: 650; letter-spacing: .19em;
+}
+.home-overline i { display: block; width: 25px; height: 2px; background: #efbf74; box-shadow: 0 0 12px #e6a65388; }
+.home-title {
+  display: grid; justify-items: start; gap: 0; margin: clamp(12px, 2vh, 24px) 0 0;
+  font-family: 'Exo 2', 'Be Vietnam Pro', sans-serif; font-size: clamp(3.5rem, 6.7vw, 8.2rem);
+  font-weight: 850; line-height: .88; letter-spacing: -.055em; text-transform: uppercase;
+}
+.home-title span {
+  color: #f2f7ff; background: linear-gradient(180deg, #fff 2%, #dae9f6 54%, #91b0c9 100%);
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 15px #010a19a0);
+}
+.home-title span + span { margin-top: .09em; }
+.home-title em {
+  display: flex; align-items: center; gap: 10px; margin-top: .7em; color: #f1c67f;
+  font-size: .25em; line-height: 1; font-style: normal; font-weight: 700; letter-spacing: .37em;
+}
+.home-title em::before { content: ''; width: 1.8em; height: 1px; background: #e9ba72; }
+.home-story {
+  max-width: 47ch; margin: clamp(15px, 2.5vh, 26px) 0 0; color: #c1d1e1;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: clamp(.88rem, 1.25vw, 1.18rem);
+  line-height: 1.65; font-weight: 400; text-wrap: pretty;
+}
+.home-actions { display: grid; gap: 10px; max-width: 430px; margin-top: clamp(16px, 3vh, 34px); }
+.home-play {
+  display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 9px 15px;
+  color: #24180b; text-align: left; border: 1px solid #ffdc9a; border-radius: 13px;
+  background: linear-gradient(110deg, #ffe0a3, #f4bb60 56%, #df9237);
+  box-shadow: 0 6px 26px #d7823433, inset 0 1px #fff8cf;
+}
+.home-play-symbol {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none;
+  border: 1px solid #9e642841; border-radius: 10px; background: #7e481321;
+}
+.home-play > span:nth-child(2) { display: grid; gap: 2px; }
+.home-play strong { font-family: 'Exo 2', sans-serif; font-size: 1.18rem; line-height: 1.2; font-weight: 750; }
+.home-play small { font-size: .75rem; font-weight: 600; color: #65451e; }
+.home-play-arrow { margin-left: auto; }
+.home-secondary { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-secondary button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 auto;
+  min-height: 42px; padding: 8px 12px; border: 1px solid #526c825e; border-radius: 10px;
+  background: #102238d9; color: #d5e5f4; font-size: .84rem; font-weight: 600;
+}
+.home-secondary button svg { color: #8cdaed; flex: none; }
+.cinematic-home button { cursor: pointer; transition: border-color .18s, filter .18s, background-color .18s; }
+.cinematic-home button:hover { filter: brightness(1.12); }
+.cinematic-home button:focus-visible { outline: 2px solid #a8eeff; outline-offset: 3px; }
+.home-fleet { display: flex; flex-direction: column; min-height: 0; min-width: 0; align-self: stretch; }
+.home-flight-stage { position: relative; display: grid; place-items: center; flex: 1; min-height: 200px; }
+.home-flight-orbit {
+  position: absolute; width: 72%; height: 57%; border: 1px solid #a3d8f128; border-radius: 50%;
+  transform: rotate(-20deg); box-shadow: 0 0 0 12px #a3d8f109, 0 0 0 27px #a3d8f109;
+  pointer-events: none;
+}
+.home-flight-art {
+  position: relative; width: min(94%, 70dvh, 700px); pointer-events: none;
+  animation: home-flight-drift 6s ease-in-out infinite;
+}
+.home-flight-art img {
+  display: block; width: 100%; height: auto; user-select: none;
+  filter: drop-shadow(0 15px 18px #020c1a75);
+}
+@keyframes home-flight-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.home-flight-caption {
+  position: absolute; bottom: 5%; left: 5%; display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-left: 2px solid #80d9ef; background: linear-gradient(90deg, #07182bd9, #07182b00);
+}
+.home-flight-caption i { width: 6px; height: 6px; border-radius: 50%; background: #8ce6f7; box-shadow: 0 0 9px #4ad7ff; }
+.home-flight-caption span { display: grid; gap: 2px; }
+.home-flight-caption small, .home-picker-label { color: #aec2d7; font-size: .66rem; font-weight: 650; letter-spacing: .11em; text-transform: uppercase; }
+.home-flight-caption strong { font-family: 'Exo 2', sans-serif; font-size: 1rem; font-weight: 700; }
+.home-fleet-picker { display: grid; gap: 8px; padding-bottom: 2px; }
+.home-picker-label { display: flex; align-items: center; gap: 10px; }
+.home-picker-label i { flex: 1; height: 1px; background: linear-gradient(90deg, #7198b575, transparent); }
+.home-hull-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.home-hull {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 5px; min-height: 66px;
+  padding: 7px; text-align: left; border: 1px solid #70849d5c; border-radius: 11px;
+  background: #0b192de0; color: #dce7f5;
+}
+.home-hull .hull-art { width: 100%; max-height: 48px; }
+.home-hull span { display: grid; gap: 3px; min-width: 0; }
+.home-hull strong { font-family: 'Exo 2', sans-serif; font-size: clamp(.72rem, .95vw, .96rem); font-weight: 700; line-height: 1.2; }
+.home-hull .home-hull-full { display: inline; }
+.home-hull .home-hull-short { display: none; }
+.home-hull small { color: #a5b9ce; font-size: .65rem; line-height: 1.3; }
+.home-hull.selected {
+  border-color: color-mix(in srgb, var(--hull-color) 72%, #384e66);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hull-color) 16%, #102237), #102137e8);
+  box-shadow: inset 0 -2px var(--hull-color);
+}
+@media (min-aspect-ratio: 2/1) {
+  .home-title { font-size: clamp(3.2rem, 9.5vh, 7rem); }
+  .home-story { font-size: clamp(.8rem, 2.2vh, 1rem); line-height: 1.45; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .home-frame { padding: 8px clamp(14px, 3vw, 38px); }
+  .home-insignia { width: 32px; height: 32px; border-radius: 9px; }
+  .home-insignia svg { width: 24px; height: 24px; }
+  .home-command small, .home-resource small { display: none; }
+  .home-resource, .home-icon-btn { min-height: 34px; }
+  .home-main { padding-top: 4px; }
+  .home-intro { padding: 3px 0; }
+  .home-title { font-size: clamp(2.55rem, 12vh, 4.4rem); margin-top: 8px; }
+  .home-title em { margin-top: .48em; }
+  .home-story { margin-top: 8px; font-size: .77rem; line-height: 1.42; }
+  .home-actions { margin-top: 9px; gap: 5px; }
+  .home-play { min-height: 42px; padding: 4px 8px; gap: 7px; }
+  .home-play-symbol { width: 30px; height: 30px; }
+  .home-play strong { font-size: .95rem; }
+  .home-play small { font-size: .65rem; }
+  .home-secondary button { min-height: 32px; padding: 5px 7px; font-size: .7rem; }
+  .home-flight-stage { min-height: 100px; }
+  .home-flight-art { width: min(82%, 57dvh); }
+  .home-flight-caption { bottom: 2%; padding: 3px 6px; }
+  .home-hull { grid-template-columns: 30px minmax(0, 1fr); min-height: 43px; padding: 4px; }
+  .home-hull small { font-size: .58rem; }
+  .home-fleet-picker { gap: 4px; }
+  .home-hull .home-hull-full { display: none; }
+  .home-hull .home-hull-short { display: inline; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .home-backdrop { background-position: 63% top; }
+  .home-shade { background: linear-gradient(180deg, #07132255, #071322c9 34%, #050e1cf5 100%); }
+  .home-frame { padding: 12px 16px 20px; }
+  .home-command small, .home-resource small { display: none; }
+  .home-resource { padding: 5px 7px; gap: 4px; }
+  .home-resource.score { display: none; }
+  .home-main { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 18px; }
+  .home-intro { padding: 0; }
+  .home-title { font-size: clamp(3.1rem, 14vw, 5.5rem); margin-top: 9px; }
+  .home-story { margin-top: 12px; font-size: .88rem; }
+  .home-actions { margin-top: 12px; }
+  .home-play { min-height: 48px; }
+  .home-fleet { flex: none; }
+  .home-flight-stage { min-height: 180px; height: 220px; }
+  .home-flight-art { width: min(90%, 245px); }
+  .home-flight-caption { display: none; }
+  .home-hull { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 64px; }
+  .home-hull .hull-art { width: 40px; max-height: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-home button { transition: none; }
+  .home-flight-art { animation: none; }
+}

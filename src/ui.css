@@ -1,7 +1,25 @@
+/* Bundled OFL fonts keep Vietnamese typography available offline. */
+@font-face {
+  font-family: "Exo 2"; src: url("/fonts/Exo2.woff") format("woff");
+  font-style: normal; font-weight: 100 900; font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro"; src: url("/fonts/BeVietnamPro-Regular.woff") format("woff");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro"; src: url("/fonts/BeVietnamPro-SemiBold.woff") format("woff");
+  font-style: normal; font-weight: 600; font-display: swap;
+}
+@font-face {
+  font-family: "Be Vietnam Pro"; src: url("/fonts/BeVietnamPro-Bold.woff") format("woff");
+  font-style: normal; font-weight: 700; font-display: swap;
+}
+
 /* Shared typography and controls for the game interface. */
 :root {
-  --font-sans: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --font-display: var(--font-sans);
+  --font-sans: "Be Vietnam Pro", system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-display: "Exo 2", var(--font-sans);
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ui-ink: #f1f5f9;
   --ui-muted: #a6b5c9;

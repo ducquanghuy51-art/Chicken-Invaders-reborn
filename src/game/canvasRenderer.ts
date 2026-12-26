@@ -1,4 +1,5 @@
 import { drawGlowCircle, getGlowSprite } from './renderCache';
+import { drawBossVisuals } from './bossVisuals';
 import { ELEMENT_META, RARITY_META } from './salvageData';
 import {
   EnemyEntity,
@@ -1909,6 +1910,9 @@ export function drawCyberChicken(
     ctx.restore();
     return;
   }
+
+  // WebGL is optional on older devices; keep the Canvas2D boss as a fallback.
+  if (drawBossVisuals(ctx, enemy, time)) { ctx.restore(); return; }
 
   // ==================== FIERCE COLOSSAL MECHA BOSSES ====================
   const isEmperor = enemy.kind === 'BOSS_EMPEROR';

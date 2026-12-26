@@ -3,6 +3,7 @@ import { ELEMENT_META } from './salvageData';
 import type { HullChassis, ShipLoadout } from './types';
 import { buildTitan, buildValkyrie } from './starshipVariants';
 import { addShipMarkings } from './shipMarkings';
+import { buildBoss, type BossKind, type BossModel } from './bossModels';
 
 // A single offscreen renderer serves both the arena and the hangar. The game
 // remains a 2D simulation; the model is composited at its existing coordinates.
@@ -16,6 +17,10 @@ type Studio = {
   models: Map<string, Model>;
   active: Model | null;
   frame: string;
+  bossModels: Map<BossKind, BossModel>;
+  bossActive: THREE.Group | null;
+  bossCanvas: HTMLCanvasElement;
+  bossFrame: string;
 };
 let studio: Studio | null = null;
 let unavailable = false;
@@ -60,7 +65,9 @@ function createStudio(): Studio | null {
     const camera = new THREE.OrthographicCamera(-EXTENT, EXTENT, EXTENT, -EXTENT, 0.1, 500);
     camera.position.set(0, 0, 180);
     camera.lookAt(0, 0, 0);
-    return { renderer, scene, camera, models: new Map(), active: null, frame: '' };
+    const bossCanvas = document.createElement('canvas');
+    bossCanvas.width = SIZE; bossCanvas.height = SIZE;
+    return { renderer, scene, camera, models: new Map(), active: null, frame: '', bossModels: new Map(), bossActive: null, bossCanvas, bossFrame: '' };
   } catch {
     unavailable = true;
     return null;
@@ -243,6 +250,10 @@ export function renderShipModel(chassis: HullChassis, loadout: ShipLoadout, time
     }
     const frame = `${key}:${Math.floor(time * 30)}:${Math.round(bank * 40)}:${overdrive}`;
     if (studio.frame !== frame || studio.active !== model) {
+      if (studio.bossActive) {
+        studio.scene.remove(studio.bossActive);
+        studio.bossActive = null;
+      }
       if (studio.active) studio.scene.remove(studio.active.group);
       studio.scene.add(model.group);
       studio.active = model;
@@ -257,4 +268,35 @@ export function renderShipModel(chassis: HullChassis, loadout: ShipLoadout, time
   } catch {
     return null;
   }
+}
+
+/** Reuse the ship studio. Cache the boss image separately while the ship renders. */
+export function renderBossModel(kind: BossKind, time: number, leftAlive: boolean, rightAlive: boolean, enraged: boolean): HTMLCanvasElement | null {
+  if (!studio) studio = createStudio();
+  if (!studio || studio.renderer.getContext().isContextLost()) return null;
+  try {
+    const frame = `${kind}:${Math.floor(time * 24)}:${leftAlive}:${rightAlive}:${enraged}`;
+    if (studio.bossFrame === frame) return studio.bossCanvas;
+    let model = studio.bossModels.get(kind);
+    if (!model) { model = buildBoss(kind); studio.bossModels.set(kind, model); }
+    if (studio.active) { studio.scene.remove(studio.active.group); studio.active = null; studio.frame = ''; }
+    if (studio.bossActive) studio.scene.remove(studio.bossActive);
+    studio.scene.add(model.group); studio.bossActive = model.group;
+    model.wings[0].visible = leftAlive; model.wings[1].visible = rightAlive;
+    model.stumps[0].visible = !leftAlive; model.stumps[1].visible = !rightAlive;
+    const flap = Math.sin(time * (enraged ? 12 : 7)) * 0.12;
+    model.wings[0].rotation.y = -flap; model.wings[1].rotation.y = flap;
+    model.wings[0].rotation.z = flap * 0.25; model.wings[1].rotation.z = -flap * 0.25;
+    model.rotor.rotation.z = time * (enraged ? 8 : 3);
+    model.overload.visible = enraged;
+    model.overload.rotation.z = -time * 0.7;
+    model.group.rotation.set(-0.12 + Math.sin(time * 1.8) * 0.035, Math.sin(time * 1.2) * 0.08, 0);
+    studio.renderer.render(studio.scene, studio.camera);
+    const ctx = studio.bossCanvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.drawImage(studio.renderer.domElement, 0, 0);
+    studio.bossFrame = frame;
+    return studio.bossCanvas;
+  } catch { return null; }
 }

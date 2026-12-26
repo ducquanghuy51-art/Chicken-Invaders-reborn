@@ -406,20 +406,20 @@ export default function App() {
     >
       {/* Strict 3-Zone Top Bar Contract (hidden during active mobile/landscape-phone play for max viewport) */}
       <header
-        className={`items-center justify-between gap-3 sm:gap-8 px-4 sm:px-6 py-2.5 sm:py-4 border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-sm shrink-0 ${
+        className={`items-center justify-between gap-2 md:gap-3 lg:gap-6 px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3.5 lg:py-4 border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-sm shrink-0 ${
           gameState === 'PLAYING' || gameState === 'PAUSED' ? 'hidden lg:flex' : 'flex'
         }`}
       >
         {/* Zone 1: Brand Title */}
         <button
           onClick={() => setGameState('TITLE_MENU')}
-          className="text-base sm:text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
+          className="text-base lg:text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
         >
           Cluck Armada
         </button>
 
         {/* Zone 2: 4 Single-line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm font-medium text-slate-300 min-w-0">
           <button
             onClick={() => setGameState('TITLE_MENU')}
             className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -430,19 +430,22 @@ export default function App() {
             onClick={() => setGameState('HANGAR_UPGRADE')}
             className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Xưởng Độ Tàu ({inventory.length})
+            <span className="lg:hidden">Xưởng ({inventory.length})</span>
+            <span className="hidden lg:inline">Xưởng Độ Tàu ({inventory.length})</span>
           </button>
           <button
             onClick={() => setShowCodex(true)}
             className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Cẩm Nang Hợp Nhất
+            <span className="lg:hidden">Cẩm Nang</span>
+            <span className="hidden lg:inline">Cẩm Nang Hợp Nhất</span>
           </button>
           <button
             onClick={toggleMute}
             className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {muted ? 'Âm Thanh: Tắt' : 'Âm Thanh: Bật'}
+            <span className="lg:hidden">{muted ? 'Âm: Tắt' : 'Âm: Bật'}</span>
+            <span className="hidden lg:inline">{muted ? 'Âm Thanh: Tắt' : 'Âm Thanh: Bật'}</span>
           </button>
         </nav>
 
@@ -459,7 +462,7 @@ export default function App() {
             onClick={() =>
               setGameState(gameState === 'PLAYING' ? 'HANGAR_UPGRADE' : 'PLAYING')
             }
-            className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3 lg:px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {gameState === 'PLAYING' ? 'Mở Xưởng Độ Tàu' : 'Xuất Kích Ngay'}
           </button>

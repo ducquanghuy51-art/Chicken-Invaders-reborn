@@ -21,6 +21,8 @@ interface ShipPreviewCanvasProps {
   loadout: ShipLoadout;
   scale?: number;
   heightClass?: string;
+  className?: string;
+  compact?: boolean;
   highlightedSlot?: SlotType | null;
   isDrydockGantry?: boolean;
 }
@@ -30,6 +32,8 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
   loadout,
   scale = 1.65,
   heightClass = 'h-48',
+  className = '',
+  compact = false,
   highlightedSlot = null,
   isDrydockGantry = false,
 }) => {
@@ -124,8 +128,8 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = isDrydockGantry ? 560 : 420;
-    const H = isDrydockGantry ? 360 : 220;
+    const W = isDrydockGantry ? 560 : compact ? 520 : 420;
+    const H = isDrydockGantry ? 360 : compact ? 360 : 220;
     canvas.width = W;
     canvas.height = H;
 
@@ -618,7 +622,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isDrydockGantry]);
+  }, [isDrydockGantry, compact]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -633,64 +637,81 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
     pointerBankRef.current = { active: false, normX: 0 };
   };
 
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const normX = ((e.touches[0].clientX - rect.left) / rect.width) * 2 - 1;
+    pointerBankRef.current = {
+      active: true,
+      normX: Math.max(-1, Math.min(1, normX)),
+    };
+  };
+
   return (
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative rounded-xl overflow-hidden border border-slate-800 bg-[#070B12] group"
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleMouseLeave}
+      className={`relative rounded-xl overflow-hidden border border-slate-800 bg-[#070B12] group ${className}`}
     >
       <canvas ref={canvasRef} className={`w-full ${heightClass} block object-cover`} />
 
       {/* Top-Left Telemetry Hint */}
-      <div className="absolute top-2.5 left-3 pointer-events-none flex items-center gap-2 text-[10px] font-mono text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded-md border border-slate-800/80">
+      <div className="absolute top-2 left-2.5 pointer-events-none flex items-center gap-1.5 text-[10px] font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-md border border-slate-800/80">
         <span className="text-sky-400 font-bold">{chassis.id}</span>
-        <span className="text-slate-600">|</span>
-        <span className="group-hover:text-slate-200 transition-colors">
-          {isDrydockGantry
-            ? 'GIÀN GIÁO LẮP RÁP TRỰC TIẾP · DI CHUỘT NGHIÊNG TÀU 3D'
-            : 'Di chuột để nghiêng tàu 3D'}
-        </span>
+        {!compact && (
+          <>
+            <span className="text-slate-600">|</span>
+            <span className="group-hover:text-slate-200 transition-colors">
+              {isDrydockGantry
+                ? 'GIÀN GIÁO LẮP RÁP TRỰC TIẾP · DI CHUỘT NGHIÊNG TÀU 3D'
+                : 'Chạm kéo / di chuột để nghiêng tàu'}
+            </span>
+          </>
+        )}
       </div>
 
       {/* Interactive Simulation Controls */}
-      <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between gap-2">
-        <span className="text-[11px] font-mono text-slate-300 bg-slate-950/90 px-2.5 py-1 rounded-md border border-slate-800">
+      <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2">
+        <span className="text-[11px] font-mono text-slate-300 bg-slate-950/90 px-2 py-0.5 rounded-md border border-slate-800 truncate">
           {chassis.name}
         </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setTestFire((v) => !v)}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
+            className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
               testFire
                 ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
                 : 'bg-slate-950/85 border-slate-800 text-slate-400'
             }`}
           >
             <Crosshair className="w-3 h-3" />
-            <span>Bắn Thử</span>
+            <span className={compact ? 'hidden sm:inline' : ''}>Bắn Thử</span>
           </button>
           <button
             onClick={() => setOverdriveDemo((v) => !v)}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
+            className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
               overdriveDemo
                 ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
                 : 'bg-slate-950/85 border-slate-800 text-slate-400'
             }`}
           >
             <Flame className="w-3 h-3" />
-            <span>Overdrive</span>
+            <span className={compact ? 'hidden sm:inline' : ''}>Overdrive</span>
           </button>
           <button
             onClick={() => setShieldDemo((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
+            className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
               shieldDemo
                 ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
                 : 'bg-slate-950/85 border-slate-800 text-slate-400'
             }`}
           >
             <Shield className="w-3 h-3" />
-            <span>Khiên</span>
+            <span className={compact ? 'hidden sm:inline' : ''}>Khiên</span>
           </button>
         </div>
       </div>

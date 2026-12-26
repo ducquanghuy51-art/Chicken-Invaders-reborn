@@ -10,10 +10,10 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   BookOpen,
-  Magnet,
+  Cpu,
   Play,
   RotateCcw,
-  Sparkles,
+  Trophy,
   Volume2,
   VolumeX,
   Wrench,
@@ -399,270 +399,217 @@ export default function App() {
   return (
     <div
       className={`bg-[#0A192F] text-slate-100 flex flex-col ${
-        gameState === 'PLAYING' || gameState === 'PAUSED'
-          ? 'h-dvh overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-visible'
+        gameState === 'TITLE_MENU' || gameState === 'PLAYING' || gameState === 'PAUSED'
+          ? 'h-dvh overflow-hidden'
           : 'min-h-screen'
       }`}
     >
-      {/* Strict 3-Zone Top Bar Contract (hidden during active mobile/landscape-phone play for max viewport) */}
-      <header
-        className={`items-center justify-between gap-2 md:gap-3 lg:gap-6 px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3.5 lg:py-4 border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-sm shrink-0 ${
-          gameState === 'PLAYING' || gameState === 'PAUSED' ? 'hidden lg:flex' : 'flex'
-        }`}
-      >
-        {/* Zone 1: Brand Title */}
-        <button
-          onClick={() => setGameState('TITLE_MENU')}
-          className="text-base lg:text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          Cluck Armada
-        </button>
-
-        {/* Zone 2: 4 Single-line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm font-medium text-slate-300 min-w-0">
-          <button
-            onClick={() => setGameState('TITLE_MENU')}
-            className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Trang Chủ
-          </button>
-          <button
-            onClick={() => setGameState('HANGAR_UPGRADE')}
-            className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span className="lg:hidden">Xưởng ({inventory.length})</span>
-            <span className="hidden lg:inline">Xưởng Độ Tàu ({inventory.length})</span>
-          </button>
-          <button
-            onClick={() => setShowCodex(true)}
-            className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span className="lg:hidden">Cẩm Nang</span>
-            <span className="hidden lg:inline">Cẩm Nang Hợp Nhất</span>
-          </button>
-          <button
-            onClick={toggleMute}
-            className="hover:text-amber-400 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span className="lg:hidden">{muted ? 'Âm: Tắt' : 'Âm: Bật'}</span>
-            <span className="hidden lg:inline">{muted ? 'Âm Thanh: Tắt' : 'Âm Thanh: Bật'}</span>
-          </button>
-        </nav>
-
-        {/* Zone 3: Quick mobile sound toggle + Primary Action */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={toggleMute}
-            aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-            className="md:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
-          >
-            {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-          </button>
-          <button
-            onClick={() =>
-              setGameState(gameState === 'PLAYING' ? 'HANGAR_UPGRADE' : 'PLAYING')
-            }
-            className="px-3 lg:px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {gameState === 'PLAYING' ? 'Mở Xưởng Độ Tàu' : 'Xuất Kích Ngay'}
-          </button>
-        </div>
-      </header>
-
       {/* Main Content Area */}
       <main
         className={`flex-1 flex flex-col ${
-          gameState === 'PLAYING' || gameState === 'PAUSED'
+          gameState === 'TITLE_MENU' || gameState === 'PLAYING' || gameState === 'PAUSED'
             ? 'min-h-0 justify-stretch lg:justify-center'
             : 'justify-center'
         }`}
       >
         {gameState === 'TITLE_MENU' && (
-          <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-4 sm:py-10">
-            {/* 2-Column Hero Split */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              {/* Left 7 Columns: Title, Core Twist & CTA */}
-              <div className="lg:col-span-7 flex flex-col justify-between bg-slate-900/75 border border-slate-800 rounded-2xl p-8">
-                <div>
-                  <div className="text-xs text-amber-400 font-medium">
-                    PHIÊN BẢN PHÁ CÁCH TỪ CHICKEN INVADERS · TÀU VŨ TRỤ MÔ-ĐUN
-                  </div>
-                  <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-slate-100 mt-3 leading-tight">
-                    Thu Thập Linh Kiện Rơi Ra. Lắp Ráp Siêu Chiến Cơ.
-                  </h1>
-                  <p className="text-base text-slate-300 mt-4 leading-relaxed max-w-[65ch]">
-                    Đối đầu với binh đoàn Gà Vũ Trụ đang xâm lăng thiên hà. Bắn gãy cánh pháo của Trùm, bật tia từ trường hút linh kiện rơi giữa không trung để tiến hóa 4 khe mô-đun trên thân tàu và kích hoạt 6 Siêu Hợp Nhất Vũ Khí.
-                  </p>
-
-                  {/* 3 Core Mechanics Highlights */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-800">
-                    <div>
-                      <div className="text-sm font-bold text-sky-300 flex items-center gap-1.5">
-                        <Wrench className="w-4 h-4" />
-                        <span>4 Khe Mô-đun Thực</span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">
-                        Gắn Pháo Chính, Cánh Trái, Cánh Phải và Lõi Phản Ứng tự động bắn đạn dẫn đường.
-                      </p>
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-amber-300 flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4" />
-                        <span>Hợp Nhất Nguyên Tố</span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">
-                        Kết hợp Plasma, Volt, Cryo và Laser để mở khóa đạn sét dây chuyền và tia khúc xạ băng.
-                      </p>
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-emerald-300 flex items-center gap-1.5">
-                        <Magnet className="w-4 h-4" />
-                        <span>Tia Hút & Quá Nhiệt</span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">
-                        Nhả cò súng bật Nam Châm hút linh kiện, hoặc xả nhiệt lượng bằng tuyệt kỹ Overdrive Nova.
-                      </p>
-                    </div>
-                  </div>
+          <div className="w-full h-full max-w-[1280px] mx-auto px-3 sm:px-5 py-2.5 sm:py-4 flex flex-col gap-2.5 sm:gap-3.5 min-h-0">
+            {/* Compact Native Game Top HUD Bar */}
+            <div className="flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-500/25 to-amber-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
+                  <span className="text-sm sm:text-base font-black font-display text-amber-400">
+                    CA
+                  </span>
                 </div>
-
-                {/* Primary Actions */}
-                <div className="flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-slate-800">
-                  <button
-                    onClick={handleContinueCampaign}
-                    className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>
-                      {wave > 1 ? `Tiếp Tục Chiến Dịch (Wave ${wave})` : 'Bắt Đầu Chiến Dịch (Wave 1)'}
-                    </span>
-                  </button>
-
-                  {wave > 1 && (
-                    <button
-                      onClick={handleRestartFull}
-                      className="px-4 py-3 bg-slate-950 hover:bg-slate-800 text-slate-300 font-semibold text-sm rounded-xl flex items-center gap-2 border border-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <RotateCcw className="w-4 h-4 text-slate-400" />
-                      <span>Chơi Mới Từ Wave 1</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => setGameState('HANGAR_UPGRADE')}
-                    className="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm rounded-xl flex items-center gap-2 border border-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Wrench className="w-4 h-4 text-sky-400" />
-                    <span>Xưởng Độ Tàu ({inventory.length})</span>
-                  </button>
-
-                  <button
-                    onClick={() => setShowCodex(true)}
-                    className="px-4 py-3 bg-slate-950 hover:bg-slate-800 text-slate-300 font-medium text-sm rounded-xl flex items-center gap-2 border border-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <BookOpen className="w-4 h-4 text-amber-400" />
-                    <span>Cẩm Nang</span>
-                  </button>
+                <div className="min-w-0 leading-tight">
+                  <div className="text-sm sm:text-base font-extrabold font-display tracking-wide text-slate-100 truncate">
+                    CLUCK ARMADA
+                  </div>
+                  <div className="text-[10px] font-mono text-amber-400/90 uppercase tracking-wider">
+                    Wave {wave} · Cyber Salvage
+                  </div>
                 </div>
               </div>
 
-              {/* Right 5 Columns: Live Equipped Ship Blueprint & Chassis Picker */}
-              <div className="lg:col-span-5 bg-slate-900/75 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-slate-400">
-                      MÔ PHỎNG CHIẾN CƠ TRỰC TIẾP
-                    </span>
-                    <span className="text-xs font-mono text-amber-400 tabular-nums">
-                      KỶ LỤC: {highScore.toLocaleString()} ĐIỂM
-                    </span>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/35 font-mono text-[11px] sm:text-xs font-bold text-amber-400 tabular-nums">
+                  <Cpu className="w-3.5 h-3.5 shrink-0" />
+                  <span>{scrap.toLocaleString()}</span>
+                </div>
+                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 font-mono text-[11px] sm:text-xs font-bold text-emerald-400 tabular-nums">
+                  <Trophy className="w-3.5 h-3.5 shrink-0" />
+                  <span>{highScore.toLocaleString()}</span>
+                </div>
+                <button
+                  onClick={() => setShowCodex(true)}
+                  aria-label="Cẩm nang"
+                  title="Cẩm nang"
+                  className="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-slate-700/80 cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={toggleMute}
+                  aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                  title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                  className="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 cursor-pointer"
+                >
+                  {muted ? (
+                    <VolumeX className="w-4 h-4 text-slate-400" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-emerald-400" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Full-Viewport Landscape Game Lobby */}
+            <div className="flex-1 min-h-0 grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
+              {/* Left Stage: Live Ship Showcase + Compact 3-Hull Picker */}
+              <div className="col-span-7 flex flex-col gap-2 min-h-0">
+                <ShipPreviewCanvas
+                  chassis={chassis}
+                  loadout={loadout}
+                  scale={1.4}
+                  compact={true}
+                  className="flex-1 min-h-0"
+                  heightClass="h-full"
+                />
+
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
+                  {HULL_CHASSIS_LIST.map((item) => {
+                    const isSelected = item.id === chassis.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          setChassis(item);
+                          void hapticLight();
+                        }}
+                        className={`px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-sky-500/15 border-sky-400 text-slate-100'
+                            : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-700'
+                        }`}
+                      >
+                        <div className="text-[11px] sm:text-xs font-bold truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono tabular-nums">
+                          HP {item.baseHp} · K {item.baseShield}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: Action Hub + 2x2 Equipped Loadout */}
+              <div className="col-span-5 flex flex-col justify-center gap-2.5 sm:gap-4 bg-slate-900/75 border border-slate-800/90 rounded-2xl p-2.5 sm:p-5 min-h-0">
+                {/* Primary Play Button */}
+                <button
+                  onClick={() => {
+                    void hapticLight();
+                    handleContinueCampaign();
+                  }}
+                  className="w-full py-3 sm:py-4 px-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-xl flex items-center justify-center gap-2.5 shadow-lg shadow-amber-500/20 cursor-pointer shrink-0 active:scale-[0.98] transition-transform"
+                >
+                  <Play className="w-5 h-5 fill-current shrink-0" />
+                  <div className="text-left leading-tight">
+                    <div className="text-sm sm:text-base tracking-wide">
+                      {wave > 1 ? 'TIẾP TỤC' : 'CHƠI NGAY'}
+                    </div>
+                    <div className="text-[10px] font-mono opacity-80">
+                      WAVE {wave}
+                    </div>
                   </div>
+                </button>
 
-                  {/* Interactive High-Detail Starfighter Showcase */}
-                  <ShipPreviewCanvas
-                    chassis={chassis}
-                    loadout={loadout}
-                    scale={1.6}
-                    heightClass="h-44"
-                  />
+                {/* Secondary Action Row */}
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 shrink-0">
+                  <button
+                    onClick={() => {
+                      void hapticLight();
+                      setGameState('HANGAR_UPGRADE');
+                    }}
+                    className="py-2 sm:py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer whitespace-nowrap"
+                  >
+                    <Wrench className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                    <span>Xưởng ({inventory.length})</span>
+                  </button>
 
-                  {/* Chassis Selector */}
-                  <div className="grid grid-cols-3 gap-2 mt-3.5">
-                    {HULL_CHASSIS_LIST.map((item) => {
-                      const isSelected = item.id === chassis.id;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => setChassis(item)}
-                          className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                            isSelected
-                              ? 'bg-slate-800 border-sky-400 text-slate-100'
-                              : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                          }`}
-                        >
-                          <div className="text-xs font-bold truncate">{item.name}</div>
-                          <div className="text-[11px] text-slate-400 font-mono tabular-nums mt-0.5">
-                            HP {item.baseHp} · KHIÊN {item.baseShield}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {wave > 1 ? (
+                    <button
+                      onClick={() => {
+                        void hapticLight();
+                        handleRestartFull();
+                      }}
+                      className="py-2 sm:py-2.5 px-2 bg-slate-950 hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-800 cursor-pointer whitespace-nowrap"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Chơi Mới</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setShowCodex(true)}
+                      className="py-2 sm:py-2.5 px-2 bg-slate-950 hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-800 cursor-pointer whitespace-nowrap"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>Cẩm Nang</span>
+                    </button>
+                  )}
+                </div>
 
-                  {/* 4 Equipped Module Cards */}
-                  <div className="space-y-2.5 mt-5">
-                    {(
-                      [
-                        'primaryWeapon',
-                        'leftWingModule',
-                        'rightWingModule',
-                        'reactorCore',
-                      ] as const
-                    ).map((slotKey) => {
-                      const part = loadout[slotKey];
-                      return (
-                        <div
-                          key={slotKey}
-                          className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-xs text-slate-400">
-                              {SLOT_LABELS[slotKey].name}
-                            </div>
-                            {part ? (
-                              <div className="text-sm font-bold text-slate-100 truncate mt-0.5">
-                                {part.name}{' '}
-                                <span className="text-xs font-mono text-amber-400">
-                                  Cấp {part.tier}
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="text-xs text-slate-500 mt-0.5">
-                                Khe trống — Nhặt linh kiện trong trận để tự động gắn
-                              </div>
-                            )}
-                          </div>
+                {/* Compact 2x2 Equipped Module Slots */}
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                  {(
+                    [
+                      'primaryWeapon',
+                      'leftWingModule',
+                      'rightWingModule',
+                      'reactorCore',
+                    ] as const
+                  ).map((slotKey) => {
+                    const part = loadout[slotKey];
+                    return (
+                      <button
+                        key={slotKey}
+                        onClick={() => setGameState('HANGAR_UPGRADE')}
+                        className="p-2 sm:p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex flex-col justify-center cursor-pointer min-w-0"
+                      >
+                        <div className="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+                          <span className="truncate">{SLOT_LABELS[slotKey].short}</span>
                           {part && (
-                            <span
-                              className={`text-xs font-semibold shrink-0 ${ELEMENT_META[part.element].textClass}`}
-                            >
-                              {ELEMENT_META[part.element].name}
+                            <span className="font-mono text-amber-400 shrink-0">
+                              C{part.tier}
                             </span>
                           )}
                         </div>
-                      );
-                    })}
-                  </div>
+                        {part ? (
+                          <div
+                            className={`text-[11px] sm:text-xs font-bold truncate mt-0.5 ${ELEMENT_META[part.element].textClass}`}
+                          >
+                            {ELEMENT_META[part.element].name}
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-slate-600 mt-0.5">
+                            Trống
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Telemetry Footer inside Card */}
-                <div className="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300 font-mono tabular-nums">
-                  <span>HỎA LỰC: {metrics.totalDamage} DMG</span>
+                {/* Compact Telemetry Strip */}
+                <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-300 font-mono tabular-nums shrink-0">
+                  <span>DMG {metrics.totalDamage}</span>
                   <span>·</span>
-                  <span>BÁN KÍNH HÚT: {metrics.tractorRadius}m</span>
+                  <span>HÚT {metrics.tractorRadius}m</span>
                   <span>·</span>
                   <span className="text-emerald-400">
-                    HỢP NHẤT: {metrics.activeSynergies.length}
+                    {metrics.activeSynergies.length} HỢP NHẤT
                   </span>
                 </div>
               </div>

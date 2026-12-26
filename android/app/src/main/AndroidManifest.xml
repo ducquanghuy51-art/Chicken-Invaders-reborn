@@ -16,14 +16,10 @@
             android:name=".MainActivity"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
-            android:screenOrientation="sensorLandscape"
-            android:resizeableActivity="false"
+            android:screenOrientation="unspecified"
+            android:resizeableActivity="true"
             android:launchMode="singleTask"
             android:exported="true">
-
-            <property
-                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
-                android:value="true" />
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

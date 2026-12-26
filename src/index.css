@@ -47,3 +47,41 @@
     gap: 0.25rem;
   }
 }
+
+/* Fit the complete playfield without stretching it on tablets or phones. */
+.playfield-viewport {
+  container-type: size;
+}
+.playfield-canvas {
+  aspect-ratio: 1080 / 660;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+@supports (width: 1cqw) {
+  .playfield-canvas {
+    width: min(100cqw, calc(100cqh * 18 / 11));
+    height: auto;
+  }
+}
+.touch-game-controls { display: none; }
+.desktop-game-controls { display: flex; }
+@media (pointer: coarse), (any-pointer: coarse), (max-width: 1023px) {
+  .touch-game-controls { display: flex; }
+  .desktop-game-controls { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch-game-controls { bottom: 0.35rem; }
+  .touch-game-controls button { min-height: 36px; }
+}
+
+html, body, #root { height: 100%; }
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .playfield-viewport { align-items: flex-start; }
+  .touch-game-controls {
+    top: min(calc((100vw - 1rem) * 11 / 18 + 0.5rem), calc(100% - 3.5rem));
+    bottom: auto;
+  }
+}

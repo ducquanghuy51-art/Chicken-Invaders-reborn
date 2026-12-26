@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.ducquanghuy.cluckarmada',
-  appName: 'Cluck Armada',
+  appName: 'Chicken Invaders Reborn',
   webDir: 'dist',
   backgroundColor: '#0A192F',
   android: {

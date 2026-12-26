@@ -400,7 +400,7 @@ export default function App() {
     <div
       className={`bg-[#0A192F] text-slate-100 flex flex-col ${
         gameState === 'TITLE_MENU' || gameState === 'PLAYING' || gameState === 'PAUSED'
-          ? 'h-dvh overflow-hidden'
+          ? 'h-full overflow-hidden'
           : 'min-h-screen'
       }`}
     >

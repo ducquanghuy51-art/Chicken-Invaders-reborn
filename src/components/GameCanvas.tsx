@@ -9,6 +9,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
+import { mapPointerToPlayfield } from '../game/touchControls';
 import {
   hapticError,
   hapticHeavy,
@@ -771,42 +772,51 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       cachedRect = canvas.getBoundingClientRect();
     };
 
+    let activeTouchId: number | null = null;
+    const resizeObserver = new ResizeObserver(refreshCanvasRect);
+    resizeObserver.observe(canvas);
+
     const updatePointerCoords = (clientX: number, clientY: number, isTouch = false) => {
-      const rect = cachedRect;
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const scaleX = W / rect.width;
-      const scaleY = H / rect.height;
-      const touchOffsetY = isTouch ? -42 : 0;
-      ship.targetX = Math.max(36, Math.min(W - 36, (clientX - rect.left) * scaleX));
-      ship.targetY = Math.max(80, Math.min(H - 36, (clientY - rect.top) * scaleY + touchOffsetY));
+      const point = mapPointerToPlayfield(clientX, clientY, cachedRect, W, H, isTouch);
+      if (!point) return;
+      ship.targetX = point.x;
+      ship.targetY = point.y;
       usingMouse = true;
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      updatePointerCoords(e.clientX, e.clientY, false);
+      updatePointerCoords(e.clientX, e.clientY);
     };
 
     const handleTouchStart = (e: TouchEvent) => {
+      if (activeTouchId !== null || e.changedTouches.length === 0) return;
+      e.preventDefault();
+      const touch = e.changedTouches[0];
+      activeTouchId = touch.identifier;
       refreshCanvasRect();
-      if (e.touches.length > 0) {
-        e.preventDefault();
-        updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true);
-        isMouseDown = true;
-      }
+      updatePointerCoords(touch.clientX, touch.clientY, true);
+      isMouseDown = true;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        e.preventDefault();
-        updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true);
-        isMouseDown = true;
-      }
+      const touch = Array.from(e.touches).find((item) => item.identifier === activeTouchId);
+      if (!touch) return;
+      e.preventDefault();
+      updatePointerCoords(touch.clientX, touch.clientY, true);
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length === 0) {
+      if (Array.from(e.changedTouches).some((item) => item.identifier === activeTouchId)) {
+        activeTouchId = null;
         isMouseDown = false;
       }
+    };
+
+    const releaseInputs = () => {
+      activeTouchId = null;
+      isMouseDown = false;
+      for (const key of Object.keys(keys)) keys[key] = false;
+      setTractorHold(false);
     };
 
     const handleMouseDown = (e: MouseEvent) => {
@@ -824,6 +834,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     const handleContextMenu = (e: MouseEvent) => e.preventDefault();
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) releaseInputs();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', releaseInputs);
     window.addEventListener('resize', refreshCanvasRect);
     window.addEventListener('orientationchange', refreshCanvasRect);
     window.addEventListener('keydown', handleKeyDown);
@@ -1176,7 +1191,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       );
     };
 
+    let wasPaused = false;
     const step = (now: number) => {
+      if (propsRef.current.isPaused && !wasPaused) releaseInputs();
+      wasPaused = propsRef.current.isPaused;
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -2424,6 +2442,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     return () => {
       cancelAnimationFrame(animId);
+      resizeObserver.disconnect();
+      window.removeEventListener('blur', releaseInputs);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', refreshCanvasRect);
       window.removeEventListener('orientationchange', refreshCanvasRect);
       window.removeEventListener('keydown', handleKeyDown);
@@ -2457,7 +2478,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   };
 
   return (
-    <div className="game-arena-shell w-full max-w-[1200px] h-full lg:h-auto mx-auto px-2 sm:px-3 lg:px-4 py-1 lg:py-3 flex flex-col gap-1 lg:gap-3 min-h-0 overflow-hidden lg:overflow-visible">
+    <div className="game-arena-shell w-full max-w-[1440px] h-full mx-auto px-2 sm:px-3 lg:px-4 py-1 lg:py-2 flex flex-col gap-1 lg:gap-2 min-h-0 overflow-hidden">
       {/* High-Clarity Zero-Truncation Top Tactical HUD Bar */}
       <div className="shrink-0 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-2 lg:gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 sm:px-3 lg:px-4 py-1 lg:py-3 shadow-lg items-center">
         {/* ZONE 1 (Left - 4 Cols): Independent HP & Shield Bars + Wave/Combo Telemetry */}
@@ -2713,10 +2734,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       )}
 
       {/* Main Arena Canvas Container — fits 100% inside landscape phone viewport */}
-      <div className="relative flex-1 min-h-0 w-full flex items-center justify-center lg:block lg:flex-none lg:aspect-[1080/660] lg:max-h-[72vh] mx-auto bg-[#090D16] border border-slate-800 rounded-xl lg:rounded-2xl overflow-hidden shadow-2xl">
+      <div className="playfield-viewport relative flex-1 min-h-0 w-full flex items-center justify-center mx-auto bg-[#090D16] border border-slate-800 rounded-xl lg:rounded-2xl overflow-hidden shadow-2xl">
         <canvas
           ref={canvasRef}
-          className="block max-w-full max-h-full aspect-[1080/660] w-auto h-full lg:w-full lg:h-full cursor-crosshair touch-none"
+          className="playfield-canvas block cursor-crosshair touch-none"
         />
 
         {/* Wave Announcement Overlay */}
@@ -2734,7 +2755,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         )}
 
         {/* Mobile Touch Controls Overlay (shown on phones & compact screens < lg) */}
-        <div className="lg:hidden absolute bottom-6 left-3 flex items-center gap-2 z-20">
+        <div className="touch-game-controls absolute bottom-3 left-3 items-center gap-2 z-20">
           <button
             type="button"
             onTouchStart={(e) => {
@@ -2750,7 +2771,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             onMouseDown={() => setTractorHold(true)}
             onMouseUp={() => setTractorHold(false)}
             onMouseLeave={() => setTractorHold(false)}
-            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 select-none touch-none ${
+            className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none touch-none ${
               tractorHold || hudState.tractorActive
                 ? 'bg-sky-900/90 border-sky-300 text-sky-100'
                 : 'bg-slate-950/88 border-slate-700/80 text-slate-200'
@@ -2766,7 +2787,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               setAutoFire((v) => !v);
               void hapticLight();
             }}
-            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 select-none ${
+            className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none ${
               autoFire
                 ? 'bg-emerald-900/90 border-emerald-400 text-emerald-100'
                 : 'bg-slate-950/88 border-slate-700/80 text-slate-300'
@@ -2777,12 +2798,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           </button>
         </div>
 
-        <div className="lg:hidden absolute bottom-6 right-3 flex items-center gap-2 z-20">
+        <div className="touch-game-controls absolute bottom-3 right-3 items-center gap-2 z-20">
           <button
             type="button"
             onClick={() => triggerOverdriveRef.current()}
             disabled={!canOverdrive}
-            className={`px-3.5 py-1.5 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1.5 select-none ${
+            className={`min-h-11 px-3.5 py-2 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 select-none ${
               hudState.overdriveActive
                 ? 'bg-amber-600/90 border-amber-200 text-white'
                 : canOverdrive
@@ -2802,7 +2823,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         {/* Bottom Tactical Controls Bar inside Canvas Footer (desktop) */}
-        <div className="pointer-events-none hidden lg:flex absolute bottom-3 inset-x-4 items-center justify-between text-xs text-slate-400">
+        <div className="desktop-game-controls pointer-events-none absolute bottom-3 inset-x-4 items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-3 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800/80">
             <span>Di chuyển: Chuột / WASD</span>
             <span>·</span>

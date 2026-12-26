@@ -1,80 +1,71 @@
-# Cluck Armada: Cyber Salvage (`Chicken-Invaders-reborn`)
+# Chicken Invaders Reborn · Cluck Armada
 
-Game bắn súng không gian lấy cảm hứng từ *Chicken Invaders* với cơ chế thu thập linh kiện mô-đun rơi ra để lắp ráp, nâng cấp chiến cơ và kích hoạt **6 Siêu Hợp Nhất Vũ Khí** (Plasma, Volt, Cryo, Laser).
+Game bắn súng không gian bằng React, TypeScript, Vite, Canvas 2D và Web Audio. Bản Android dùng Capacitor, giữ nguyên hệ thống chiến đấu, linh kiện và âm thanh của game web. Tên Cluck Armada vẫn xuất hiện trong giao diện và mã định danh ứng dụng được giữ để nâng cấp bản cũ.
 
-Dự án được xây dựng bằng **React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + HTML5 Canvas 2D + Web Audio API**, và đã được đóng gói thành ứng dụng **Android** chạy offline 100% bằng **Capacitor 8**.
+## Tính năng
 
----
+- Ba thân tàu, bốn khe linh kiện, 17 bản thiết kế và sáu tổ hợp vũ khí.
+- Bảy loại địch, hai boss, nhặt và nâng cấp linh kiện giữa các đợt.
+- Lưu tiến trình, điểm cao, trang bị và âm thanh trên thiết bị. Game tự tạm dừng khi chuyển ứng dụng và hỗ trợ nút Back.
+- Chạm và kéo để di chuyển và bắn. Giữ **Hút** để thu linh kiện, bật **Tự bắn** khi cần và dùng **Overdrive** khi đủ năng lượng.
+- Điều khiển cảm ứng hiện cả trên máy tính bảng. Chiến trường giữ tỷ lệ 1080:660, vừa vùng hiển thị. Tab và các máy tính bảng ưu tiên xoay ngang, điện thoại hỗ trợ cả hai chiều. Android có thể áp dụng quy tắc xoay riêng theo phiên bản và chế độ cửa sổ.
+- Tài nguyên được đóng gói trong APK, không cần mạng khi chơi. Rung nhẹ dùng Capacitor trên thiết bị hỗ trợ.
 
-## Tính năng chính
-- **3 thân tàu vũ trụ:** Vanguard, Valkyrie, Titan.
-- **4 khe mô-đun thực & 17 bản thiết kế:** Pháo Chính, Cánh Trái, Cánh Phải, Lõi Lò Phản Ứng.
-- **6 quy tắc hợp nhất nguyên tố (Synergy):** *Bão Điện Nhiệt*, *Sốc Nhiệt Lượng Tử*, *Pháo Mặt Trời*, *Trường Tĩnh Điện Băng*, *Lưới Phóng Điện Từ*, *Lăng Kính Băng Giá*.
-- **7 loại kẻ địch & 2 Boss** (*Pháo Đài H.E.N.-9000*, *Hoàng Đế Cluck-Tron Prime*).
-- **Âm thanh tổng hợp Web Audio API** & **lưu tiến trình offline** (`localStorage`): kỷ lục, wave, điểm, scrap, tàu, linh kiện, nâng cấp thân vỏ và trạng thái tắt/bật âm thanh.
-- **Tối ưu cho Android (mobile UX):**
-  - Xoay ngang tự động (`sensorLandscape`) tối ưu cho chiến trường `1080×660`.
-  - Hỗ trợ `touchstart` / `touchmove` / `touchend` / `touchcancel` mượt với độ lệch ngón tay hợp lý để không che tàu.
-  - Nút cảm ứng gọn trên màn hình nhỏ: **Hút (Tia Nam Châm)**, **Tự Bắn**, **Overdrive Nova**.
-  - Phản hồi rung (**Haptics**) khi nhận sát thương, kích hoạt Overdrive, hạ Boss, nhặt linh kiện và qua wave.
-  - Xử lý **safe area / tai thỏ**, **nút Back Android** và **tự động tạm dừng** khi chuyển sang ứng dụng khác.
-  - Không phụ thuộc mạng hay CDN ngoài khi chạy offline.
+## Chạy bản web
 
----
+Cài Node.js 22 và chạy từ thư mục dự án.
 
-## Chạy bản Web gốc
-```bash
-npm install
-npm run dev      # Chạy dev server tại http://localhost:3000
-npm run lint     # Kiểm tra TypeScript (tsc --noEmit)
-npm run build    # Build production vào thư mục dist/
-npm run preview  # Xem trước bản build
+```sh
+npm ci
+npm run dev
 ```
 
----
+Mở địa chỉ Vite hiển thị trong terminal, thường là http://localhost:3000. Kiểm tra và tạo bản web production bằng các lệnh sau.
 
-## Build ứng dụng Android (APK / AAB)
+```sh
+npm run lint
+npm test
+npm run build
+npm run preview
+```
 
-### Yêu cầu môi trường
-- **Node.js** `>= 22`
-- **JDK** `21` (Android Studio đi kèm sẵn OpenJDK 21)
-- **Android Studio** (khuyến nghị) hoặc **Android SDK** (`compileSdk 36`, `build-tools 36.0.0`)
+## Build Android
 
-### Cách 1: Build APK bằng dòng lệnh
-1. Cài dependencies và đồng bộ web build sang project Android:
-   ```bash
-   npm install
-   npm run android:sync
-   ```
-2. Đảm bảo đã cấu hình đường dẫn Android SDK (biến môi trường `ANDROID_HOME` hoặc tạo file `android/local.properties`):
-   ```properties
-   # Ví dụ trên Windows:
-   sdk.dir=C\:\\Users\\<TEN_USER>\\AppData\\Local\\Android\\Sdk
-   # Ví dụ trên macOS/Linux:
-   sdk.dir=/Users/<TEN_USER>/Library/Android/sdk
-   ```
-3. Build **Debug APK**:
-   ```bash
-   cd android
-   # Windows:
-   .\gradlew.bat assembleDebug
-   # macOS / Linux:
-   ./gradlew assembleDebug
-   ```
-   File APK xuất ra tại: `android/app/build/outputs/apk/debug/app-debug.apk`.
+Cài JDK 21 và Android Studio với Android SDK Platform 36, Build Tools 36.0.0 và Platform Tools. Đặt `ANDROID_HOME` trỏ đến SDK hoặc cấu hình `sdk.dir` trong `android/local.properties`. Không commit file này.
 
-### Cách 2: Mở & build APK/AAB bằng Android Studio
-1. Chạy `npm run android:sync && npm run android:open`.
-2. Đợi Android Studio hoàn tất Gradle Sync.
-3. Chọn **Build → Build Bundle(s) / APK(s) → Build APK(s)** (hoặc **Generate Signed Bundle / APK...** để tạo file `.aab` phát hành lên Google Play).
+### APK debug
 
-### Cách 3: Tự động build bằng GitHub Actions
-Repository đã có sẵn workflow [`.github/workflows/android-build.yml`](.github/workflows/android-build.yml). Khi push lên nhánh `main` hoặc `feat/android-app` (hoặc chạy thủ công qua **Actions → Build Android APK → Run workflow**), GitHub sẽ tự build và tải lên artifact **`cluck-armada-debug-apk`**.
+Đồng bộ bản web và mở Android Studio.
 
----
+```sh
+npm ci
+npm run android:sync
+npm run android:open
+```
 
-## Cấu trúc Android / Capacitor chính
-- `capacitor.config.ts` — Cấu hình Capacitor (`appId: com.ducquanghuy.cluckarmada`, `appName: Cluck Armada`, SplashScreen, StatusBar)
-- `android/` — Dự án Android native chuẩn (Gradle, `AndroidManifest.xml`, icon thích ứng, splash screen nền `#0A192F`)
-- `src/utils/haptics.ts` — Helper gọi `@capacitor/haptics` an toàn trên cả Android và trình duyệt web
-- `.github/workflows/android-build.yml` — Pipeline CI tự động build debug APK
+Chờ Gradle Sync, sau đó chọn **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Hoặc build từ dòng lệnh.
+
+```sh
+cd android
+# macOS / Linux
+./gradlew assembleDebug
+# Windows PowerShell
+.\gradlew.bat assembleDebug
+```
+
+APK nằm tại `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### AAB phát hành
+
+Trong Android Studio chọn **Build → Generate Signed Bundle / APK**, chọn **Android App Bundle** và dùng khóa ký của bạn. Hoặc chạy `./gradlew bundleRelease` trong thư mục `android` (Windows dùng `.\gradlew.bat bundleRelease`). Bản dòng lệnh mặc định chưa ký, cần cấu hình khóa ký riêng trước khi phát hành. AAB nằm trong `android/app/build/outputs/bundle/release/`. Không đưa khóa ký hoặc mật khẩu lên GitHub.
+
+## Build trên GitHub
+
+Workflow [Build Android](.github/workflows/android-build.yml) chạy khi push lên `main` hoặc nhánh `feat/**`, khi mở PR vào `main`, hoặc khi chạy thủ công trong **Actions**. Workflow kiểm tra TypeScript, chạy test, build web và Android. Tải APK từ artifact **chicken-invaders-debug-apk**. Artifact **chicken-invaders-unsigned-aab** chứa AAB chưa ký để kiểm tra.
+
+## Cấu hình
+
+- `capacitor.config.ts` giữ app ID `com.ducquanghuy.cluckarmada`.
+- `android/app/` chứa cấu hình Android, biểu tượng và màn hình khởi động.
+- `src/components/GameCanvas.tsx` quản lý vòng lặp game và điều khiển.
+- `src/game/touchControls.ts` ánh xạ tọa độ cảm ứng, có kiểm thử trong `tests/`.

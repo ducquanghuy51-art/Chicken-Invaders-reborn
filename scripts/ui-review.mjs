@@ -1,0 +1,63 @@
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+
+const sizes = [
+  { name: 'tablet-landscape', width: 1317, height: 823 },
+  { name: 'phone-landscape', width: 844, height: 390 },
+  { name: 'phone-portrait', width: 390, height: 844 },
+];
+
+await mkdir('ui-review', { recursive: true });
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const size of sizes) {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const shot = async name => {
+      await page.screenshot({ path: 'ui-review/' + size.name + '-' + name + '.png' });
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      if (overflow) throw new Error(size.name + ': horizontal page overflow on ' + name);
+    };
+    await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await shot('lobby');
+
+    await page.getByRole('button', { name: 'Cẩm nang', exact: true }).first().click();
+    const codex = page.getByRole('dialog', { name: 'Cẩm nang chiến đấu' });
+    await codex.waitFor();
+    await shot('codex-enemies');
+    await codex.getByRole('button', { name: 'Hợp nhất vũ khí' }).click();
+    await shot('codex-synergies');
+    await codex.getByRole('button', { name: 'Linh kiện', exact: true }).click();
+    await shot('codex-parts');
+    await codex.getByRole('button', { name: 'Đóng', exact: true }).click();
+
+    await page.getByRole('button', { name: /^Xưởng \(/ }).click();
+    const hangar = page.getByRole('dialog', { name: 'Xưởng trang bị' });
+    await hangar.waitFor();
+    await shot('hangar');
+    await hangar.getByRole('button', { name: /^Hợp nhất/ }).click();
+    await shot('hangar-fusion');
+    await hangar.getByRole('button', { name: /^Cộng hưởng & khung tàu/ }).click();
+    await shot('hangar-upgrades');
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /CHƠI NGAY|TIẾP TỤC/i }).first().click();
+    await page.getByRole('button', { name: 'Tạm dừng', exact: true }).waitFor();
+    await shot('game');
+    await page.getByRole('button', { name: 'Tạm dừng', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Tạm dừng' }).waitFor();
+    await shot('pause');
+    if (errors.length) throw new Error(size.name + ': ' + errors.join('; '));
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -104,19 +104,19 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
   const [tab, setTab] = useState<'ENEMIES' | 'SYNERGIES' | 'BLUEPRINTS'>('ENEMIES');
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto p-2 sm:p-4 md:p-8 flex items-center justify-center">
-      <div className="w-full max-w-[1080px] bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl my-auto">
+    <div data-dialog-overlay="" className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto p-2 sm:p-4 md:p-8 flex items-center justify-center">
+      <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="codex-title" className="w-full max-w-[1080px] bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl my-auto">
         <div className="flex items-center justify-between gap-3 pb-3 sm:pb-5 border-b border-slate-800">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-sky-400 font-medium">
+            <p className="text-xs sm:text-xs text-sky-400 font-medium">
               CƠ SỞ DỮ LIỆU CHIẾN THUẬT
             </p>
-            <h2 className="text-lg sm:text-2xl font-bold text-slate-100 mt-0.5 truncate">
-              Hồ Sơ Binh Đoàn Gà Cơ Khí & Cẩm Nang Hợp Nhất Vũ Khí
+            <h2 id="codex-title" className="text-lg sm:text-2xl font-bold text-slate-100 mt-0.5">
+              Cẩm nang chiến đấu
             </h2>
           </div>
 
-          <button
+          <button data-ui-button="standard"
             onClick={onClose}
             className="px-3 sm:px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
           >
@@ -127,8 +127,9 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
 
         {/* Segmented Control */}
         <div className="flex items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-xl w-full sm:w-fit max-w-full overflow-x-auto mt-3 sm:mt-5">
-          <button
+          <button data-ui-button="standard"
             onClick={() => setTab('ENEMIES')}
+            aria-pressed={tab === 'ENEMIES'}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               tab === 'ENEMIES'
                 ? 'bg-slate-800 text-emerald-300'
@@ -136,10 +137,11 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
             }`}
           >
             <Crosshair className="w-3.5 h-3.5" />
-            <span>Binh Đoàn Gà Cơ Khí & Trùm (Mô Phỏng 3D/2D)</span>
+            <span>Kẻ địch</span>
           </button>
-          <button
+          <button data-ui-button="standard"
             onClick={() => setTab('SYNERGIES')}
+            aria-pressed={tab === 'SYNERGIES'}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               tab === 'SYNERGIES'
                 ? 'bg-slate-800 text-amber-300'
@@ -147,10 +149,11 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>6 Tổ Hợp Vũ Khí (Synergy)</span>
+            <span>Hợp nhất vũ khí</span>
           </button>
-          <button
+          <button data-ui-button="standard"
             onClick={() => setTab('BLUEPRINTS')}
+            aria-pressed={tab === 'BLUEPRINTS'}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               tab === 'BLUEPRINTS'
                 ? 'bg-slate-800 text-sky-300'
@@ -158,7 +161,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Danh Mục 17 Mô-đun Tàu</span>
+            <span>Linh kiện</span>
           </button>
         </div>
 
@@ -185,7 +188,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
                     <div className="text-xs text-slate-400 mt-1 font-mono tabular-nums">
                       HP {enemy.baseHp} · Giáp {enemy.armor} · Hệ {ELEMENT_META[enemy.preferredElement].name}
                     </div>
-                    <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                    <p className="text-sm text-slate-300 mt-2 leading-relaxed">
                       {enemy.description}
                     </p>
                   </div>
@@ -237,8 +240,8 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
                         Sát thương gốc {bp.baseDamage} · Khiên +{bp.baseShield}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-2">{bp.description}</p>
-                    <p className="text-xs text-sky-300 mt-1">{bp.specialEffect}</p>
+                    <p className="text-sm text-slate-400 mt-2">{bp.description}</p>
+                    <p className="text-sm text-sky-300 mt-1">{bp.specialEffect}</p>
                   </div>
                 );
               })}

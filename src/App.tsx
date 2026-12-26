@@ -426,22 +426,22 @@ export default function App() {
                   <div className="text-sm sm:text-base font-extrabold font-display tracking-wide text-slate-100 truncate">
                     CLUCK ARMADA
                   </div>
-                  <div className="text-[10px] font-mono text-amber-400/90 uppercase tracking-wider">
+                  <div className="text-xs font-mono text-amber-400/90 uppercase tracking-wider">
                     Wave {wave} · Cyber Salvage
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/35 font-mono text-[11px] sm:text-xs font-bold text-amber-400 tabular-nums">
+                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/35 font-mono text-xs sm:text-xs font-bold text-amber-400 tabular-nums">
                   <Cpu className="w-3.5 h-3.5 shrink-0" />
                   <span>{scrap.toLocaleString()}</span>
                 </div>
-                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 font-mono text-[11px] sm:text-xs font-bold text-emerald-400 tabular-nums">
+                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 font-mono text-xs sm:text-xs font-bold text-emerald-400 tabular-nums">
                   <Trophy className="w-3.5 h-3.5 shrink-0" />
                   <span>{highScore.toLocaleString()}</span>
                 </div>
-                <button
+                <button data-ui-button="standard"
                   onClick={() => setShowCodex(true)}
                   aria-label="Cẩm nang"
                   title="Cẩm nang"
@@ -449,7 +449,7 @@ export default function App() {
                 >
                   <BookOpen className="w-4 h-4" />
                 </button>
-                <button
+                <button data-ui-button="standard"
                   onClick={toggleMute}
                   aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
                   title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
@@ -465,9 +465,9 @@ export default function App() {
             </div>
 
             {/* Full-Viewport Landscape Game Lobby */}
-            <div className="flex-1 min-h-0 grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
+            <div className="lobby-layout flex-1 min-h-0 grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
               {/* Left Stage: Live Ship Showcase + Compact 3-Hull Picker */}
-              <div className="col-span-7 flex flex-col gap-2 min-h-0">
+              <div className="lobby-stage col-span-7 flex flex-col gap-2 min-h-0">
                 <ShipPreviewCanvas
                   chassis={chassis}
                   loadout={loadout}
@@ -481,7 +481,7 @@ export default function App() {
                   {HULL_CHASSIS_LIST.map((item) => {
                     const isSelected = item.id === chassis.id;
                     return (
-                      <button
+                      <button data-ui-button="standard"
                         key={item.id}
                         onClick={() => {
                           setChassis(item);
@@ -493,10 +493,10 @@ export default function App() {
                             : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-700'
                         }`}
                       >
-                        <div className="text-[11px] sm:text-xs font-bold truncate">
+                        <div className="text-xs sm:text-xs font-bold truncate">
                           {item.name}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono tabular-nums">
+                        <div className="text-xs text-slate-400 font-mono tabular-nums">
                           HP {item.baseHp} · K {item.baseShield}
                         </div>
                       </button>
@@ -506,9 +506,9 @@ export default function App() {
               </div>
 
               {/* Right Column: Action Hub + 2x2 Equipped Loadout */}
-              <div className="col-span-5 flex flex-col justify-center gap-2.5 sm:gap-4 bg-slate-900/75 border border-slate-800/90 rounded-2xl p-2.5 sm:p-5 min-h-0">
+              <div className="lobby-actions col-span-5 flex flex-col justify-center gap-2.5 sm:gap-4 bg-slate-900/75 border border-slate-800/90 rounded-2xl p-2.5 sm:p-5 min-h-0">
                 {/* Primary Play Button */}
-                <button
+                <button data-ui-button="standard"
                   onClick={() => {
                     void hapticLight();
                     handleContinueCampaign();
@@ -520,7 +520,7 @@ export default function App() {
                     <div className="text-sm sm:text-base tracking-wide">
                       {wave > 1 ? 'TIẾP TỤC' : 'CHƠI NGAY'}
                     </div>
-                    <div className="text-[10px] font-mono opacity-80">
+                    <div className="text-xs font-mono opacity-80">
                       WAVE {wave}
                     </div>
                   </div>
@@ -528,7 +528,7 @@ export default function App() {
 
                 {/* Secondary Action Row */}
                 <div className="grid grid-cols-2 gap-1.5 sm:gap-2 shrink-0">
-                  <button
+                  <button data-ui-button="standard"
                     onClick={() => {
                       void hapticLight();
                       setGameState('HANGAR_UPGRADE');
@@ -540,7 +540,7 @@ export default function App() {
                   </button>
 
                   {wave > 1 ? (
-                    <button
+                    <button data-ui-button="standard"
                       onClick={() => {
                         void hapticLight();
                         handleRestartFull();
@@ -551,7 +551,7 @@ export default function App() {
                       <span>Chơi Mới</span>
                     </button>
                   ) : (
-                    <button
+                    <button data-ui-button="standard"
                       onClick={() => setShowCodex(true)}
                       className="py-2 sm:py-2.5 px-2 bg-slate-950 hover:bg-slate-800 text-slate-300 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-800 cursor-pointer whitespace-nowrap"
                     >
@@ -573,12 +573,12 @@ export default function App() {
                   ).map((slotKey) => {
                     const part = loadout[slotKey];
                     return (
-                      <button
+                      <button data-ui-button="standard"
                         key={slotKey}
                         onClick={() => setGameState('HANGAR_UPGRADE')}
                         className="p-2 sm:p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex flex-col justify-center cursor-pointer min-w-0"
                       >
-                        <div className="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+                        <div className="flex items-center justify-between gap-1 text-xs text-slate-400">
                           <span className="truncate">{SLOT_LABELS[slotKey].short}</span>
                           {part && (
                             <span className="font-mono text-amber-400 shrink-0">
@@ -588,12 +588,12 @@ export default function App() {
                         </div>
                         {part ? (
                           <div
-                            className={`text-[11px] sm:text-xs font-bold truncate mt-0.5 ${ELEMENT_META[part.element].textClass}`}
+                            className={`text-xs sm:text-xs font-bold truncate mt-0.5 ${ELEMENT_META[part.element].textClass}`}
                           >
                             {ELEMENT_META[part.element].name}
                           </div>
                         ) : (
-                          <div className="text-[11px] text-slate-600 mt-0.5">
+                          <div className="text-xs text-slate-600 mt-0.5">
                             Trống
                           </div>
                         )}
@@ -603,7 +603,7 @@ export default function App() {
                 </div>
 
                 {/* Compact Telemetry Strip */}
-                <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-300 font-mono tabular-nums shrink-0">
+                <div className="pt-1.5 border-t border-slate-800 flex items-center justify-between text-xs sm:text-xs text-slate-300 font-mono tabular-nums shrink-0">
                   <span>DMG {metrics.totalDamage}</span>
                   <span>·</span>
                   <span>HÚT {metrics.tractorRadius}m</span>
@@ -651,37 +651,37 @@ export default function App() {
 
       {/* Pause Modal */}
       {gameState === 'PAUSED' && (
-        <div className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 text-center space-y-4 my-auto">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-100">Tạm Dừng Trận Đấu</h2>
+        <div data-dialog-overlay="" className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="pause-title" className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 text-left space-y-4 my-auto">
+            <h2 id="pause-title" className="text-xl sm:text-2xl font-bold text-slate-100">Tạm dừng</h2>
             <p className="text-xs sm:text-sm text-slate-400">
-              Bạn có thể tiếp tục chiến đấu ngay hoặc mở Xưởng Cơ Khí để hoán đổi linh kiện.
+              Tiếp tục trận đấu hoặc mở xưởng để điều chỉnh trang bị.
             </p>
             <div className="flex flex-col gap-2">
-              <button
+              <button data-ui-button="standard"
                 onClick={() => setGameState('PLAYING')}
                 className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl cursor-pointer"
               >
-                Tiếp Tục Chiến Đấu
+                Tiếp tục chiến đấu
               </button>
-              <button
+              <button data-ui-button="standard"
                 onClick={() => setGameState('HANGAR_UPGRADE')}
                 className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl cursor-pointer"
               >
-                Mở Xưởng Độ Tàu (Hangar)
+                Mở xưởng trang bị
               </button>
-              <button
+              <button data-ui-button="standard"
                 onClick={toggleMute}
                 className="w-full py-2.5 bg-slate-800/70 hover:bg-slate-700 text-slate-200 font-medium text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
               >
                 {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-                <span>{muted ? 'Âm Thanh: Đang Tắt' : 'Âm Thanh: Đang Bật'}</span>
+                <span>{muted ? 'Bật âm thanh' : 'Tắt âm thanh'}</span>
               </button>
-              <button
+              <button data-ui-button="standard"
                 onClick={() => setGameState('TITLE_MENU')}
                 className="w-full py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-400 text-sm rounded-xl border border-slate-800 cursor-pointer"
               >
-                Về Màn Hình Chính
+                Về màn hình chính
               </button>
             </div>
           </div>
@@ -690,13 +690,13 @@ export default function App() {
 
       {/* Wave Summary Modal */}
       {gameState === 'WAVE_SUMMARY' && (
-        <div className="fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-7 text-center space-y-5">
+        <div data-dialog-overlay="" className="fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="wave-title" className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-7 text-left space-y-5">
             <div className="text-xs font-semibold text-emerald-400">
               HOÀN THÀNH ĐỢT TẤN CÔNG
             </div>
-            <h2 className="text-2xl font-bold text-slate-100">
-              Đã Quét Sạch Wave {wave - 1}!
+            <h2 id="wave-title" className="text-2xl font-bold text-slate-100">
+              Hoàn thành đợt {wave - 1}
             </h2>
             <div className="grid grid-cols-3 gap-3 p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono tabular-nums">
               <div>
@@ -718,19 +718,19 @@ export default function App() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <button
+              <button data-ui-button="standard"
                 onClick={() => setGameState('HANGAR_UPGRADE')}
                 className="flex-1 py-3 px-4 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Wrench className="w-4 h-4" />
-                <span>Nâng Cấp Tàu Tại Xưởng</span>
+                <span>Nâng cấp tại xưởng</span>
               </button>
-              <button
+              <button data-ui-button="standard"
                 onClick={() => setGameState('PLAYING')}
                 className="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
-                <span>Tiếp Tục Wave {wave}</span>
+                <span>Tiếp tục đợt {wave}</span>
               </button>
             </div>
           </div>
@@ -739,13 +739,13 @@ export default function App() {
 
       {/* Game Over Modal */}
       {gameState === 'GAME_OVER' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-6">
+        <div data-dialog-overlay="" className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="gameover-title" className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-8 text-left space-y-6">
             <div className="text-xs font-semibold text-red-400">
               CHIẾN CƠ BỊ HẠ GỤC
             </div>
-            <h2 className="text-3xl font-bold text-slate-100">
-              Tổng Kết Chiến Dịch
+            <h2 id="gameover-title" className="text-3xl font-bold text-slate-100">
+              Tổng kết chiến dịch
             </h2>
 
             <div className="grid grid-cols-2 gap-3 p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono tabular-nums text-left">
@@ -776,18 +776,18 @@ export default function App() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
-              <button
+              <button data-ui-button="standard"
                 onClick={() => setGameState('PLAYING')}
                 className="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Tái Xuất Kích Tại Wave {wave}</span>
+                <span>Chơi lại đợt {wave}</span>
               </button>
-              <button
+              <button data-ui-button="standard"
                 onClick={handleRestartFull}
                 className="flex-1 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl whitespace-nowrap cursor-pointer"
               >
-                Chơi Mới Từ Wave 1
+                Chơi mới từ đợt 1
               </button>
             </div>
           </div>

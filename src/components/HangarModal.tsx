@@ -307,7 +307,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 #{gantryMeta.indexBadge}
               </span>
               <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 truncate">
+                <div className="text-xs font-mono uppercase tracking-wider text-slate-400 truncate">
                   {gantryMeta.code}
                 </div>
                 <div className="text-xs font-black uppercase tracking-wider text-white truncate">
@@ -318,7 +318,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
 
             {part && elemMeta ? (
               <span
-                className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border uppercase shrink-0"
+                className="text-xs font-mono font-bold px-2 py-0.5 rounded border uppercase shrink-0"
                 style={{
                   color: elemMeta.color,
                   borderColor: `${elemMeta.color}55`,
@@ -328,7 +328,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 {elemIcon} {elemMeta.name}
               </span>
             ) : (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 shrink-0">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 shrink-0">
                 ĐÃ THÁO TRỐNG
               </span>
             )}
@@ -342,7 +342,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   {part.name}
                 </div>
                 <span
-                  className="text-[10px] font-mono font-black px-1.5 py-0.5 rounded shrink-0 tabular-nums"
+                  className="text-xs font-mono font-black px-1.5 py-0.5 rounded shrink-0 tabular-nums"
                   style={{
                     color: rarityMeta.color,
                     backgroundColor: `${rarityMeta.color}18`,
@@ -353,7 +353,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
               </div>
 
               {/* Module Telemetry Pills */}
-              <div className="mt-2 grid grid-cols-3 gap-1 text-[10px] font-mono tabular-nums">
+              <div className="mt-2 grid grid-cols-3 gap-1 text-xs font-mono tabular-nums">
                 <div className="px-1.5 py-1 rounded bg-slate-950/90 border border-slate-800 text-emerald-300 font-bold text-center">
                   +{part.damageBonus} DMG
                 </div>
@@ -365,19 +365,19 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 </div>
               </div>
 
-              <div className="mt-1.5 text-[11px] text-slate-300 leading-tight line-clamp-1">
+              <div className="mt-1.5 text-xs text-slate-300 leading-tight line-clamp-1">
                 {part.specialEffect || part.description}
               </div>
 
               {/* Action Controls: Upgrade vs Detach */}
               <div className="mt-2.5 flex items-center gap-1.5">
-                <button
+                <button data-ui-button="standard"
                   onClick={(e) => {
                     e.stopPropagation();
                     onUpgradeEquippedSlot(slot);
                   }}
                   disabled={!canAffordUpgrade}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all tabular-nums ${
+                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all tabular-nums ${
                     canAffordUpgrade
                       ? 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/50 cursor-pointer'
                       : 'bg-slate-800/60 text-slate-500 border border-slate-800 cursor-not-allowed'
@@ -388,16 +388,16 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                     {isMaxTier ? 'Cấp Tối Đa (C5)' : `Nâng Cấp (${upgradeCost})`}
                   </span>
                 </button>
-                <button
+                <button data-ui-button="standard"
                   onClick={(e) => {
                     e.stopPropagation();
                     onUnequipSlot(slot);
                   }}
-                  className="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-rose-950/50 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 flex items-center gap-1 transition-all cursor-pointer shrink-0"
+                  className="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-rose-950/50 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 flex items-center gap-1 transition-all cursor-pointer shrink-0"
                   title="Tháo bộ phận này khỏi tàu (Cập nhật hình tàu ngay lập tức)"
                 >
                   <MinusCircle className="w-3.5 h-3.5" />
-                  <span>Tháo Ra</span>
+                  <span>Tháo</span>
                 </button>
               </div>
             </div>
@@ -406,7 +406,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
               <div className="text-xs font-bold text-amber-300">
                 Chưa Lắp Đặt Bộ Phận Này
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
+              <div className="text-xs text-slate-400 mt-0.5">
                 {gantryMeta.blueprintHint}
               </div>
             </div>
@@ -416,18 +416,18 @@ export const HangarModal: React.FC<HangarModalProps> = ({
         {/* Inline Quick-Attach Spare Parts Drawer right inside each Hardpoint Bay */}
         <div className="mt-3 pt-2.5 border-t border-slate-800/90">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
               Phụ Tùng {gantryMeta.shortTitle} Trong Kho ({compatibleSpares.length})
             </span>
             {compatibleSpares.length > 0 && (
-              <span className="text-[10px] font-mono text-cyan-300 font-semibold">
+              <span className="text-xs font-mono text-cyan-300 font-semibold">
                 Bấm để gắn lên tàu
               </span>
             )}
           </div>
 
           {compatibleSpares.length === 0 ? (
-            <div className="text-[11px] text-slate-500 italic py-1">
+            <div className="text-xs text-slate-500 italic py-1">
               Không có phụ tùng {gantryMeta.shortTitle.toLowerCase()} dự phòng trong kho.
             </div>
           ) : (
@@ -448,16 +448,16 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className="text-[10px] font-mono font-bold shrink-0"
+                          className="text-xs font-mono font-bold shrink-0"
                           style={{ color: spareElem.color }}
                         >
                           {spareIcon} C{spare.tier}
                         </span>
-                        <span className="text-[11px] font-bold text-white truncate">
+                        <span className="text-xs font-bold text-white truncate">
                           {spare.name}
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-slate-400 tabular-nums">
+                      <div className="text-xs font-mono text-slate-400 tabular-nums">
                         +{spare.damageBonus} DMG (
                         <span
                           className={
@@ -470,9 +470,9 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                       </div>
                     </div>
 
-                    <button
+                    <button data-ui-button="standard"
                       type="button"
-                      className="px-2 py-1 rounded bg-cyan-500/20 group-hover:bg-cyan-500 text-cyan-300 group-hover:text-slate-950 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all shrink-0"
+                      className="px-2 py-1 rounded bg-cyan-500/20 group-hover:bg-cyan-500 text-cyan-300 group-hover:text-slate-950 text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-all shrink-0"
                     >
                       <PlusCircle className="w-3 h-3" />
                       <span>{part ? 'Đổi' : 'Lắp'}</span>
@@ -488,8 +488,8 @@ export const HangarModal: React.FC<HangarModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-[1440px] bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh]">
+    <div data-dialog-overlay="" className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto">
+      <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="hangar-title" className="w-full max-w-[1440px] bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh]">
         {/* Top Command Bar */}
         <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0">
           <div className="flex items-center gap-3">
@@ -498,15 +498,15 @@ export const HangarModal: React.FC<HangarModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h2 className="text-lg font-black tracking-wider uppercase text-white">
-                  Xưởng Lắp Ráp Mô-Đun & Vũ Khí Không Gian
+                <h2 id="hangar-title" className="text-lg font-bold text-white">
+                  Xưởng trang bị
                 </h2>
                 <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
                   WAVE {wave} {isBetweenWaves ? '· TRẠM DỪNG TIẾP TẾ' : '· ĐANG TẠM DỪNG'}
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                Chiến cơ hiển thị toàn cảnh ở chính giữa giàn lắp ráp — tháo hoặc gắn các bộ phận xung quanh để thấy tàu biến đổi trực tiếp
+                Chọn khung tàu và lắp linh kiện để xem thay đổi trực tiếp.
               </p>
             </div>
           </div>
@@ -516,8 +516,8 @@ export const HangarModal: React.FC<HangarModalProps> = ({
             <div className="px-4 py-2 rounded-xl bg-slate-900 border border-amber-500/40 flex items-center gap-2.5 shadow-inner">
               <Cpu className="w-4 h-4 text-amber-400" />
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-slate-300">
-                  Phế Liệu Công Nghệ (Scrap)
+                <div className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                  Phế liệu
                 </div>
                 <div className="text-base font-black font-mono text-amber-400 tabular-nums">
                   {scrap.toLocaleString()}{' '}
@@ -527,7 +527,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
             </div>
 
             {/* Launch Button */}
-            <button
+            <button data-ui-button="standard"
               onClick={onCloseAndLaunch}
               className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black tracking-wider uppercase text-sm flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
             >
@@ -548,22 +548,22 @@ export const HangarModal: React.FC<HangarModalProps> = ({
               <div className="flex items-center gap-2">
                 <Crosshair className="w-4 h-4 text-cyan-400" />
                 <span className="text-xs font-black uppercase tracking-wider text-white">
-                  Giàn Cân Chỉnh Chiến Cơ Toàn Cảnh (Drydock Gantry)
+                  Bệ lắp ráp
                 </span>
-                <span className="hidden sm:inline-block text-[11px] font-mono text-slate-400">
-                  · Rê chuột hoặc bấm vào 4 cụm giá treo hai bên để khóa mục tiêu trên thân tàu
+                <span className="hidden sm:inline-block text-xs font-mono text-slate-400">
+                  Chọn một vị trí để xem linh kiện.
                 </span>
               </div>
 
               {/* Instant Hull Chassis Switcher */}
               <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-2">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-400 px-2">
                   Khung Tàu:
                 </span>
                 {HULL_CHASSIS_LIST.map((c) => {
                   const isSelected = c.id === chassis.id;
                   return (
-                    <button
+                    <button data-ui-button="standard"
                       key={c.id}
                       onClick={() => onSelectChassis(c)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -597,10 +597,10 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   {/* Top HUD Overlay inside Drydock Canvas */}
                   <div className="absolute top-11 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                     <div className="px-2.5 py-1 rounded-md bg-slate-950/85 border border-slate-800 backdrop-blur-sm">
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
+                      <div className="text-xs font-mono uppercase tracking-widest text-cyan-400 font-bold">
                         {chassis.subtitle}
                       </div>
-                      <div className="text-[11px] text-slate-300 font-medium">
+                      <div className="text-xs text-slate-300 font-medium">
                         {chassis.passiveDesc}
                       </div>
                     </div>
@@ -618,7 +618,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                         return (
                           <div
                             key={slotKey}
-                            className={`px-2 py-1 rounded text-[10px] font-mono font-bold border backdrop-blur-sm ${
+                            className={`px-2 py-1 rounded text-xs font-mono font-bold border backdrop-blur-sm ${
                               mounted
                                 ? 'bg-slate-950/90 text-white border-slate-700'
                                 : 'bg-slate-950/60 text-slate-500 border-slate-800 border-dashed'
@@ -650,11 +650,11 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   />
 
                   {/* Bottom Callout Legend inside Drydock Stage */}
-                  <div className="px-3.5 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                  <div className="px-3.5 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                     <div className="flex items-center gap-2 text-cyan-300">
                       <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                       <span>
-                        Bấm <strong>Tháo Ra</strong> hoặc <strong>Lắp / Đổi</strong> ở 4 khoang xung quanh để thấy bộ phận trên tàu cập nhật tức thì
+                        Bấm <strong>Tháo</strong> hoặc <strong>Lắp / Đổi</strong> ở 4 khoang xung quanh để thấy bộ phận trên tàu cập nhật tức thì
                       </span>
                     </div>
                     <div className="text-slate-400 tabular-nums">
@@ -670,27 +670,27 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 {/* Live Combat Telemetry & Active Synergy Bar directly underneath the Central Ship */}
                 <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-[10px] font-mono uppercase text-slate-400">
+                    <div className="text-xs font-mono uppercase text-slate-400">
                       Tổng Sát Thương
                     </div>
                     <div className="text-base font-black font-mono text-emerald-400 tabular-nums mt-0.5">
                       {Math.round(metrics.totalDamage)}{' '}
-                      <span className="text-[10px] font-normal text-slate-400">DMG</span>
+                      <span className="text-xs font-normal text-slate-400">DMG</span>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-[10px] font-mono uppercase text-slate-400">
+                    <div className="text-xs font-mono uppercase text-slate-400">
                       Tốc Độ Xả Đạn
                     </div>
                     <div className="text-base font-black font-mono text-cyan-400 tabular-nums mt-0.5">
                       {fireRatePerSec}{' '}
-                      <span className="text-[10px] font-normal text-slate-400">phát/s</span>
+                      <span className="text-xs font-normal text-slate-400">phát/s</span>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-[10px] font-mono uppercase text-slate-400">
+                    <div className="text-xs font-mono uppercase text-slate-400">
                       Giáp & Khiên Từ Trường
                     </div>
                     <div className="text-base font-black font-mono text-blue-400 tabular-nums mt-0.5">
@@ -699,7 +699,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-[10px] font-mono uppercase text-slate-400">
+                    <div className="text-xs font-mono uppercase text-slate-400">
                       Tản Nhiệt & Hút Đồ
                     </div>
                     <div className="text-base font-black font-mono text-amber-400 tabular-nums mt-0.5">
@@ -757,8 +757,9 @@ export const HangarModal: React.FC<HangarModalProps> = ({
             {/* Engineering Sub-Navigation Tabs */}
             <div className="px-4 py-3 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <button
+                <button data-ui-button="standard"
                   onClick={() => setActiveTab('LOADOUT_INVENTORY')}
+                  aria-pressed={activeTab === 'LOADOUT_INVENTORY'}
                   className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
                     activeTab === 'LOADOUT_INVENTORY'
                       ? 'bg-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.3)]'
@@ -766,11 +767,12 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   }`}
                 >
                   <Layers className="w-4 h-4" />
-                  <span>1. Băng Chuyền Kho Linh Kiện ({inventory.length})</span>
+                  <span>Kho linh kiện ({inventory.length})</span>
                 </button>
 
-                <button
+                <button data-ui-button="standard"
                   onClick={() => setActiveTab('FUSION_LAB')}
+                  aria-pressed={activeTab === 'FUSION_LAB'}
                   className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
                     activeTab === 'FUSION_LAB'
                       ? 'bg-purple-500 text-slate-950 shadow-[0_0_20px_rgba(168,85,247,0.35)]'
@@ -778,10 +780,10 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   }`}
                 >
                   <Wand2 className="w-4 h-4" />
-                  <span>2. Buồng Hợp Nhất Vũ Khí (Fusion Lab)</span>
+                  <span>Hợp nhất</span>
                   {quickFusePairs.length > 0 && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-black ${
+                      className={`px-1.5 py-0.5 rounded-full text-xs font-mono font-black ${
                         activeTab === 'FUSION_LAB'
                           ? 'bg-slate-950 text-purple-300'
                           : 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
@@ -792,8 +794,9 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   )}
                 </button>
 
-                <button
+                <button data-ui-button="standard"
                   onClick={() => setActiveTab('SYNERGY_HULL')}
+                  aria-pressed={activeTab === 'SYNERGY_HULL'}
                   className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
                     activeTab === 'SYNERGY_HULL'
                       ? 'bg-amber-500 text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.35)]'
@@ -801,12 +804,12 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   }`}
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>3. Ma Trận 6 Cộng Hưởng & Gia Cố Khung Tàu</span>
+                  <span>Cộng hưởng & khung tàu</span>
                 </button>
               </div>
 
               {commonParts.length > 0 && activeTab === 'LOADOUT_INVENTORY' && (
-                <button
+                <button data-ui-button="standard"
                   onClick={() => handleBulkScrapByRarity('COMMON')}
                   className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border border-rose-500/40 flex items-center gap-1.5 transition-all cursor-pointer tabular-nums"
                 >
@@ -824,7 +827,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <button
+                      <button data-ui-button="standard"
                         onClick={() => setSelectedSlotFilter('ALL')}
                         className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                           selectedSlotFilter === 'ALL'
@@ -837,7 +840,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                       {slots.map((slot) => {
                         const count = inventory.filter((p) => p.slot === slot).length;
                         return (
-                          <button
+                          <button data-ui-button="standard"
                             key={slot}
                             onClick={() => {
                               setSelectedSlotFilter(slot);
@@ -857,7 +860,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                     </div>
 
                     <div className="text-xs text-slate-400">
-                      Bấm <strong>Lắp Lên Tàu</strong> để gắn mô-đun vào đúng vị trí trên giàn chiến cơ phía trên
+                      Bấm <strong>Lắp lên tàu</strong> để gắn mô-đun vào đúng vị trí trên giàn chiến cơ phía trên
                     </div>
                   </div>
 
@@ -867,7 +870,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                         Không có linh kiện dự phòng nào trong danh mục này.
                       </p>
                       <p className="text-xs text-slate-400 mt-1">
-                        Tiêu diệt gà vũ trụ hoặc bấm &ldquo;Tháo Ra&rdquo; trên các bộ phận đang gắn quanh tàu để thử nghiệm cấu hình mới!
+                        Tiêu diệt gà vũ trụ hoặc bấm &ldquo;Tháo&rdquo; trên các bộ phận đang gắn quanh tàu để thử nghiệm cấu hình mới!
                       </p>
                     </div>
                   ) : (
@@ -892,7 +895,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                             <div>
                               <div className="flex items-center justify-between gap-1.5 mb-2">
                                 <span
-                                  className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border uppercase"
+                                  className="text-xs font-mono font-bold px-2 py-0.5 rounded border uppercase"
                                   style={{
                                     color: elemMeta.color,
                                     borderColor: `${elemMeta.color}55`,
@@ -902,7 +905,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                                   {elemIcon} {elemMeta.name}
                                 </span>
                                 <span
-                                  className="text-[10px] font-mono font-black px-2 py-0.5 rounded uppercase"
+                                  className="text-xs font-mono font-black px-2 py-0.5 rounded uppercase"
                                   style={{
                                     color: rarityMeta.color,
                                     backgroundColor: `${rarityMeta.color}18`,
@@ -915,12 +918,12 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                               <div className="text-xs font-bold text-white">
                                 {part.name}
                               </div>
-                              <div className="text-[11px] font-mono text-cyan-300 mt-0.5">
+                              <div className="text-xs font-mono text-cyan-300 mt-0.5">
                                 Vị trí: #{SLOT_GANTRY_META[part.slot].indexBadge}{' '}
                                 {SLOT_GANTRY_META[part.slot].shortTitle}
                               </div>
 
-                              <div className="mt-2.5 grid grid-cols-3 gap-1 text-[10px] font-mono tabular-nums">
+                              <div className="mt-2.5 grid grid-cols-3 gap-1 text-xs font-mono tabular-nums">
                                 <div className="px-1.5 py-1 rounded bg-slate-950 border border-slate-800 text-center">
                                   <div className="text-slate-400">DMG</div>
                                   <div className="font-bold text-emerald-400">
@@ -950,13 +953,13 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                             </div>
 
                             <div className="mt-3 pt-2.5 border-t border-slate-800 flex items-center gap-2">
-                              <button
+                              <button data-ui-button="standard"
                                 onClick={() => onEquipPart(part)}
                                 className="flex-1 py-1.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all cursor-pointer"
                               >
-                                Lắp Lên Tàu
+                                Lắp lên tàu
                               </button>
-                              <button
+                              <button data-ui-button="standard"
                                 onClick={() => onSalvagePartToScrap(part.id)}
                                 className="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-rose-950/80 text-slate-300 hover:text-rose-200 border border-slate-700 text-xs font-mono font-bold transition-all cursor-pointer tabular-nums"
                                 title="Phân rã thành Scrap"
@@ -981,9 +984,9 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                         <Check className="w-4 h-4 text-emerald-400" />
                         <span>{recentFuseBanner}</span>
                       </div>
-                      <button
+                      <button data-ui-button="standard"
                         onClick={() => setRecentFuseBanner(null)}
-                        className="text-[11px] font-mono underline cursor-pointer"
+                        className="text-xs font-mono underline cursor-pointer"
                       >
                         Đóng
                       </button>
@@ -999,12 +1002,12 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
                         {quickFusePairs.map((pair, idx) => (
-                          <button
+                          <button data-ui-button="standard"
                             key={idx}
                             onClick={() => setFuseSelection([pair.a.id, pair.b.id])}
                             className="p-2.5 rounded-xl bg-slate-900/90 hover:bg-purple-950/50 border border-purple-500/30 hover:border-purple-400 text-left transition-all cursor-pointer"
                           >
-                            <div className="text-[10px] font-mono font-bold text-purple-300 uppercase">
+                            <div className="text-xs font-mono font-bold text-purple-300 uppercase">
                               {pair.reason}
                             </div>
                             <div className="text-xs font-bold text-white truncate mt-1">
@@ -1023,7 +1026,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   <div className="grid grid-cols-1 lg:grid-cols-11 gap-3 items-center bg-slate-900/70 p-4 rounded-xl border border-slate-800">
                     {/* Slot A */}
                     <div className="lg:col-span-3 p-3.5 rounded-xl border border-slate-700 bg-slate-950 min-h-[130px] flex flex-col justify-between">
-                      <div className="text-[10px] font-mono uppercase text-purple-300 font-bold">
+                      <div className="text-xs font-mono uppercase text-purple-300 font-bold">
                         PHÔI NGUYÊN LIỆU A
                       </div>
                       {fusePartA ? (
@@ -1031,7 +1034,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                           <div className="text-xs font-bold text-white mt-1">
                             {fusePartA.name}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-300 mt-1">
+                          <div className="text-xs font-mono text-slate-300 mt-1">
                             {ELEMENT_ICONS[fusePartA.element]}{' '}
                             {ELEMENT_META[fusePartA.element].name} · C{fusePartA.tier} (+
                             {fusePartA.damageBonus} DMG)
@@ -1050,7 +1053,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
 
                     {/* Slot B */}
                     <div className="lg:col-span-3 p-3.5 rounded-xl border border-slate-700 bg-slate-950 min-h-[130px] flex flex-col justify-between">
-                      <div className="text-[10px] font-mono uppercase text-purple-300 font-bold">
+                      <div className="text-xs font-mono uppercase text-purple-300 font-bold">
                         PHÔI NGUYÊN LIỆU B
                       </div>
                       {fusePartB ? (
@@ -1058,7 +1061,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                           <div className="text-xs font-bold text-white mt-1">
                             {fusePartB.name}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-300 mt-1">
+                          <div className="text-xs font-mono text-slate-300 mt-1">
                             {ELEMENT_ICONS[fusePartB.element]}{' '}
                             {ELEMENT_META[fusePartB.element].name} · C{fusePartB.tier} (+
                             {fusePartB.damageBonus} DMG)
@@ -1077,7 +1080,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
 
                     {/* Output Preview */}
                     <div className="lg:col-span-3 p-3.5 rounded-xl border border-purple-500/50 bg-purple-950/20 min-h-[130px] flex flex-col justify-between">
-                      <div className="text-[10px] font-mono uppercase text-emerald-300 font-bold">
+                      <div className="text-xs font-mono uppercase text-emerald-300 font-bold">
                         KẾT QUẢ DỰ KIẾN (100% THÀNH CÔNG)
                       </div>
                       {fusionPreview ? (
@@ -1085,23 +1088,23 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                           <div className="text-xs font-black text-white mt-1">
                             {fusionPreview.name}
                           </div>
-                          <div className="text-[11px] font-mono text-emerald-300 mt-1">
+                          <div className="text-xs font-mono text-emerald-300 mt-1">
                             +{fusionPreview.damageBonus} DMG ·{' '}
                             {RARITY_META[fusionPreview.rarity].label} · Cấp{' '}
                             {fusionPreview.tier}
                           </div>
                           <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            <button
+                            <button data-ui-button="standard"
                               onClick={() => executeFusion(false)}
-                              className="flex-1 py-1.5 px-2.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-slate-950 font-black text-[11px] uppercase cursor-pointer"
+                              className="flex-1 py-1.5 px-2.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-slate-950 font-black text-xs uppercase cursor-pointer"
                             >
                               Hợp Nhất Vào Kho
                             </button>
-                            <button
+                            <button data-ui-button="standard"
                               onClick={() => executeFusion(true)}
-                              className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[11px] uppercase cursor-pointer"
+                              className="flex-1 py-1.5 px-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase cursor-pointer"
                             >
-                              Hợp Nhất & Lắp Lên Tàu
+                              Hợp Nhất & Lắp lên tàu
                             </button>
                           </div>
                         </div>
@@ -1128,7 +1131,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                               : 'border-slate-800 bg-slate-900/80 hover:border-slate-600'
                           }`}
                         >
-                          <div className="flex items-center justify-between text-[10px] font-mono">
+                          <div className="flex items-center justify-between text-xs font-mono">
                             <span style={{ color: elemMeta.color }} className="font-bold">
                               {ELEMENT_ICONS[part.element]} {elemMeta.name}
                             </span>
@@ -1139,7 +1142,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                           <div className="text-xs font-bold text-white mt-1 truncate">
                             {part.name}
                           </div>
-                          <div className="text-[11px] font-mono text-emerald-400 mt-1">
+                          <div className="text-xs font-mono text-emerald-400 mt-1">
                             +{part.damageBonus} DMG
                           </div>
                         </div>
@@ -1177,7 +1180,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                                 {rule.name}
                               </span>
                               <span
-                                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                                className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
                                   isActive
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                                     : 'bg-slate-800 text-slate-400'
@@ -1194,7 +1197,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                                 return (
                                   <span
                                     key={el}
-                                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
+                                    className={`text-xs font-mono font-bold px-2 py-0.5 rounded border ${
                                       hasEl
                                         ? 'bg-slate-950 text-white border-emerald-400/60'
                                         : 'bg-slate-950/50 text-slate-500 border-slate-800'
@@ -1206,7 +1209,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                               })}
                             </div>
 
-                            <p className="text-[11px] text-slate-300 mt-2 leading-relaxed">
+                            <p className="text-xs text-slate-300 mt-2 leading-relaxed">
                               {rule.description}
                             </p>
                           </div>
@@ -1271,13 +1274,13 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                                     Lv.{lvl}/8
                                   </span>
                                 </div>
-                                <div className="text-[11px] text-slate-300 mt-0.5">
+                                <div className="text-xs text-slate-300 mt-0.5">
                                   {item.desc}
                                 </div>
                               </div>
                             </div>
 
-                            <button
+                            <button data-ui-button="standard"
                               onClick={() => onUpgradeHullStat(item.key)}
                               disabled={!canAfford}
                               className={`px-3 py-2 rounded-lg text-xs font-bold font-mono shrink-0 transition-all cursor-pointer tabular-nums ${

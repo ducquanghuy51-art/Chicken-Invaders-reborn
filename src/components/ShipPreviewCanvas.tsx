@@ -659,7 +659,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
       <canvas ref={canvasRef} className={`w-full ${heightClass} block object-cover`} />
 
       {/* Top-Left Telemetry Hint */}
-      <div className="absolute top-2 left-2.5 pointer-events-none flex items-center gap-1.5 text-[10px] font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-md border border-slate-800/80">
+      <div className="absolute top-2 left-2.5 pointer-events-none flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-md border border-slate-800/80">
         <span className="text-sky-400 font-bold">{chassis.id}</span>
         {!compact && (
           <>
@@ -675,14 +675,14 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
 
       {/* Interactive Simulation Controls */}
       <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2">
-        <span className="text-[11px] font-mono text-slate-300 bg-slate-950/90 px-2 py-0.5 rounded-md border border-slate-800 truncate">
+        <span className="text-xs font-mono text-slate-300 bg-slate-950/90 px-2 py-0.5 rounded-md border border-slate-800 truncate">
           {chassis.name}
         </span>
 
         <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={() => setTestFire((v) => !v)}
-            className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
+          <button data-ui-button="preview"
+            onClick={() => setTestFire((v) => !v)} aria-label="Bắn thử" aria-pressed={testFire}
+            className={`px-2 py-1 rounded-md text-xs sm:text-xs font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
               testFire
                 ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
                 : 'bg-slate-950/85 border-slate-800 text-slate-400'
@@ -691,9 +691,9 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
             <Crosshair className="w-3 h-3" />
             <span className={compact ? 'hidden sm:inline' : ''}>Bắn Thử</span>
           </button>
-          <button
-            onClick={() => setOverdriveDemo((v) => !v)}
-            className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
+          <button data-ui-button="preview"
+            onClick={() => setOverdriveDemo((v) => !v)} aria-label="Thử Overdrive" aria-pressed={overdriveDemo}
+            className={`px-2 py-1 rounded-md text-xs sm:text-xs font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
               overdriveDemo
                 ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
                 : 'bg-slate-950/85 border-slate-800 text-slate-400'
@@ -702,9 +702,9 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
             <Flame className="w-3 h-3" />
             <span className={compact ? 'hidden sm:inline' : ''}>Overdrive</span>
           </button>
-          <button
-            onClick={() => setShieldDemo((v) => !v)}
-            className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
+          <button data-ui-button="preview"
+            onClick={() => setShieldDemo((v) => !v)} aria-label="Thử khiên" aria-pressed={shieldDemo}
+            className={`px-2 py-1 rounded-lg text-xs sm:text-xs font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${
               shieldDemo
                 ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
                 : 'bg-slate-950/85 border-slate-800 text-slate-400'

@@ -2491,9 +2491,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   return (
     <div className="game-arena-shell w-full max-w-[1440px] h-full mx-auto px-2 sm:px-3 lg:px-4 py-1 lg:py-2 flex flex-col gap-1 lg:gap-2 min-h-0 overflow-hidden">
       {/* High-Clarity Zero-Truncation Top Tactical HUD Bar */}
-      <div className="shrink-0 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-2 lg:gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 sm:px-3 lg:px-4 py-1 lg:py-3 shadow-lg items-center">
+      <div className="tactical-hud shrink-0 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-2 lg:gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 sm:px-3 lg:px-4 py-1 lg:py-3 shadow-lg items-center">
         {/* ZONE 1 (Left - 4 Cols): Independent HP & Shield Bars + Wave/Combo Telemetry */}
-        <div className="md:col-span-4 flex flex-col gap-1 lg:gap-2">
+        <div className="hud-status md:col-span-4 flex flex-col gap-1 lg:gap-2">
           {/* Top Row: Wave, Enemies Remaining & Combo Multiplier */}
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 font-mono tabular-nums">
@@ -2556,7 +2556,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         {/* ZONE 2 (Middle - 3.5/3 Cols): Weapon Heat Gauge & Interactive Overdrive Charge Bar */}
-        <div className="md:col-span-3 flex flex-col gap-1 lg:gap-2 border-y md:border-y-0 md:border-x border-slate-800 py-1.5 md:py-0 md:px-2.5 lg:px-3.5">
+        <div className="hud-heat md:col-span-3 flex flex-col gap-1 lg:gap-2 border-y md:border-y-0 md:border-x border-slate-800 py-1.5 md:py-0 md:px-2.5 lg:px-3.5">
           {/* Weapon Thermal Gauge */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px]">
@@ -2600,7 +2600,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           </div>
 
           {/* Interactive Overdrive Charge Progress Button */}
-          <button
+          <button data-ui-button="hud"
             onClick={() => triggerOverdriveRef.current()}
             disabled={!canOverdrive}
             className={`relative w-full h-7 rounded-lg overflow-hidden border text-[11px] font-mono font-bold transition-all flex items-center justify-between px-2.5 cursor-pointer ${
@@ -2638,8 +2638,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         {/* ZONE 3 (Right - 5 Cols): 4 Non-Truncated Module Badges & Quick Controls */}
-        <div className="md:col-span-5 flex items-center justify-between gap-1.5 lg:gap-2.5">
-          <div className="grid grid-cols-4 gap-1.5 flex-1">
+        <div className="hud-actions md:col-span-5 flex items-center justify-between gap-1.5 lg:gap-2.5">
+          <div className="hud-modules grid grid-cols-4 gap-1.5 flex-1">
             {(
               [
                 'primaryWeapon',
@@ -2653,7 +2653,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               const elemMeta = part ? ELEMENT_META[part.element] : null;
 
               return (
-                <button
+                <button data-ui-button="hud"
                   key={slotKey}
                   onClick={onOpenHangar}
                   title={
@@ -2683,9 +2683,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
+            <button data-ui-button="hud"
               onClick={() => setAutoFire((v) => !v)}
-              title="Bật/Tắt Tự Động Bắn (Phím C)"
+              title="Bật/tắt tự bắn (C)" aria-label="Tự bắn" aria-pressed={autoFire}
               className={`px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 autoFire
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
@@ -2695,16 +2695,16 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               <Crosshair className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">Tự Bắn</span>
             </button>
-            <button
+            <button data-ui-button="hud"
               onClick={onOpenHangar}
-              title="Mở Xưởng Độ Tàu (H)"
+              title="Mở xưởng (H)" aria-label="Mở xưởng"
               className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition-colors cursor-pointer"
             >
               <Wrench className="w-4 h-4" />
             </button>
-            <button
+            <button data-ui-button="hud"
               onClick={onTogglePause}
-              title="Tạm dừng (P)"
+              title="Tạm dừng (P)" aria-label="Tạm dừng"
               className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
             >
               <Pause className="w-4 h-4" />
@@ -2728,13 +2728,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button
+            <button data-ui-button="hud"
               onClick={handleAcceptPendingSwap}
               className="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs rounded-lg whitespace-nowrap cursor-pointer"
             >
               [Phím F] Gắn Thay Thế Ngay
             </button>
-            <button
+            <button data-ui-button="hud"
               onClick={() => setPendingSwapPart(null)}
               className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg whitespace-nowrap cursor-pointer"
             >
@@ -2767,7 +2767,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
         {/* Mobile Touch Controls Overlay (shown on phones & compact screens < lg) */}
         <div className="touch-game-controls absolute bottom-3 left-3 items-center gap-2 z-20">
-          <button
+          <button data-ui-button="hud"
             type="button"
             onTouchStart={(e) => {
               e.stopPropagation();
@@ -2792,7 +2792,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             <span>Hút</span>
           </button>
 
-          <button
+          <button data-ui-button="hud"
             type="button"
             onClick={() => {
               setAutoFire((v) => !v);
@@ -2810,7 +2810,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         <div className="touch-game-controls absolute bottom-3 right-3 items-center gap-2 z-20">
-          <button
+          <button data-ui-button="hud"
             type="button"
             onClick={() => triggerOverdriveRef.current()}
             disabled={!canOverdrive}

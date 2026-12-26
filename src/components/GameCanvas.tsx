@@ -2750,6 +2750,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           ref={canvasRef}
           className="playfield-canvas block cursor-crosshair touch-none"
         />
+        <div className="portrait-play-hint" aria-hidden="true">
+          Xoay ngang để mở rộng chiến trường
+        </div>
 
         {/* Wave Announcement Overlay */}
         {hudState.recentBanner && (

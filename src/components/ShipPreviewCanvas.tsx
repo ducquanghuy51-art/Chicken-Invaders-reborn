@@ -666,7 +666,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
             <span className="text-slate-600">|</span>
             <span className="group-hover:text-slate-200 transition-colors">
               {isDrydockGantry
-                ? 'Kéo để xoay tàu'
+                ? 'Kéo để nghiêng tàu'
                 : 'Chạm kéo / di chuột để nghiêng tàu'}
             </span>
           </>

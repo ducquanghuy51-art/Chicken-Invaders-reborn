@@ -19,6 +19,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const shot = async name => {
+      await page.waitForTimeout(name === 'game' ? 900 : 250);
       await page.screenshot({ path: 'ui-review/' + size.name + '-' + name + '.png' });
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth > window.innerWidth + 1

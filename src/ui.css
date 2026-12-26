@@ -267,3 +267,26 @@ p { line-height: 1.55; }
   .hud-heat { border: 0; padding: 0; }
   .hud-modules { display: none; }
 }
+
+.portrait-play-hint { display: none; }
+@media (orientation: portrait) and (max-width: 767px) {
+  .playfield-viewport {
+    align-items: center;
+    background-image: radial-gradient(ellipse at 50% 45%, #15253a 0%, #090f1b 65%);
+  }
+  .playfield-viewport .touch-game-controls {
+    top: calc(50% + 100cqw * 11 / 36 + 0.5rem);
+    bottom: auto;
+  }
+  .portrait-play-hint {
+    display: block;
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    color: #93a6bd;
+    font-size: 0.8125rem;
+    text-align: center;
+    pointer-events: none;
+  }
+}

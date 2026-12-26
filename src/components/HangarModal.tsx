@@ -488,10 +488,10 @@ export const HangarModal: React.FC<HangarModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-[1440px] bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+    <div className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-[1440px] bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh]">
         {/* Top Command Bar */}
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
               <Wrench className="w-5 h-5" />

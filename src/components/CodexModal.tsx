@@ -104,21 +104,21 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
   const [tab, setTab] = useState<'ENEMIES' | 'SYNERGIES' | 'BLUEPRINTS'>('ENEMIES');
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto p-4 md:p-8 flex items-center justify-center">
-      <div className="w-full max-w-[1080px] bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl my-auto">
-        <div className="flex items-center justify-between gap-4 pb-5 border-b border-slate-800">
-          <div>
-            <p className="text-xs text-sky-400 font-medium">
+    <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto p-2 sm:p-4 md:p-8 flex items-center justify-center">
+      <div className="w-full max-w-[1080px] bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl my-auto">
+        <div className="flex items-center justify-between gap-3 pb-3 sm:pb-5 border-b border-slate-800">
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs text-sky-400 font-medium">
               CƠ SỞ DỮ LIỆU CHIẾN THUẬT
             </p>
-            <h2 className="text-2xl font-bold text-slate-100 mt-0.5">
+            <h2 className="text-lg sm:text-2xl font-bold text-slate-100 mt-0.5 truncate">
               Hồ Sơ Binh Đoàn Gà Cơ Khí & Cẩm Nang Hợp Nhất Vũ Khí
             </h2>
           </div>
 
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="px-3 sm:px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
             <span>Đóng</span>
@@ -126,7 +126,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
         </div>
 
         {/* Segmented Control */}
-        <div className="flex items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-xl w-fit mt-5">
+        <div className="flex items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-xl w-full sm:w-fit max-w-full overflow-x-auto mt-3 sm:mt-5">
           <button
             onClick={() => setTab('ENEMIES')}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${

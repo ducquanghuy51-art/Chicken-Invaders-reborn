@@ -10,6 +10,13 @@ import {
 } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
 import {
+  hapticError,
+  hapticHeavy,
+  hapticLight,
+  hapticMedium,
+  hapticSuccess,
+} from '../utils/haptics';
+import {
   drawCyberChicken,
   drawFloatingDrop,
   drawModularShip,
@@ -84,6 +91,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const [autoFire, setAutoFire] = useState<boolean>(false);
   const autoFireRef = useRef<boolean>(false);
   autoFireRef.current = autoFire;
+  const [tractorHold, setTractorHold] = useState<boolean>(false);
+  const tractorHoldRef = useRef<boolean>(false);
+  tractorHoldRef.current = tractorHold;
 
   const metrics = computeShipMetrics(chassis, loadout, hullUpgrades);
 
@@ -641,6 +651,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       ship.comboTimer = 0;
       screenShake = 0.32;
       soundEngine.playPlayerDamage();
+      void hapticMedium();
 
       // TITAN chassis passive: -20% collision damage
       let dmg =
@@ -660,6 +671,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       spawnParticles(ship.x, ship.y, '#EF4444', 18, isCollision ? 'VA CHẠM TRỰC DIỆN!' : undefined, true, 64);
 
       if (ship.hp <= 0) {
+        void hapticError();
         propsRef.current.onGameOver();
       }
     };
@@ -674,6 +686,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       ship.overdriveTimer = 6.0;
       screenShake = 0.45;
       soundEngine.playOverdriveNova();
+      void hapticHeavy();
 
       shockwaves.push({
         x: ship.x,
@@ -736,29 +749,41 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       keys[e.key.toLowerCase()] = false;
     };
 
-    const updatePointerCoords = (clientX: number, clientY: number) => {
+    const updatePointerCoords = (clientX: number, clientY: number, isTouch = false) => {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const scaleX = W / rect.width;
       const scaleY = H / rect.height;
+      const touchOffsetY = isTouch ? -42 : 0;
       ship.targetX = Math.max(36, Math.min(W - 36, (clientX - rect.left) * scaleX));
-      ship.targetY = Math.max(80, Math.min(H - 36, (clientY - rect.top) * scaleY));
+      ship.targetY = Math.max(80, Math.min(H - 36, (clientY - rect.top) * scaleY + touchOffsetY));
       usingMouse = true;
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      updatePointerCoords(e.clientX, e.clientY);
+      updatePointerCoords(e.clientX, e.clientY, false);
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true);
+        isMouseDown = true;
+      }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         e.preventDefault();
-        updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY);
+        updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true);
         isMouseDown = true;
       }
     };
 
-    const handleTouchEnd = () => {
-      isMouseDown = false;
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length === 0) {
+        isMouseDown = false;
+      }
     };
 
     const handleMouseDown = (e: MouseEvent) => {
@@ -780,8 +805,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     canvas.addEventListener('mousemove', handleMouseMove);
     canvas.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
     canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
     canvas.addEventListener('touchend', handleTouchEnd);
+    canvas.addEventListener('touchcancel', handleTouchEnd);
     canvas.addEventListener('contextmenu', handleContextMenu);
 
     let lastTime = performance.now();
@@ -793,6 +820,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       soundEngine.playChickenDefeat(enemy.isBoss);
       if (enemy.isBoss) {
         screenShake = 0.55;
+        void hapticHeavy();
       }
 
       // Increment Combo Streak
@@ -1067,6 +1095,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     const collectSalvagePart = (part: SalvagePart) => {
       soundEngine.playSalvagePickup(true);
+      void hapticSuccess();
       const curLoadout = propsRef.current.loadout;
       const existing = curLoadout[part.slot];
 
@@ -1190,7 +1219,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         const targetBank = Math.max(-0.28, Math.min(0.28, horizVel / 950));
         ship.bankAngle += (targetBank - ship.bankAngle) * Math.min(1, dt * 14);
 
-        const holdingTractorKey = keys['shift'] || keys['e'];
+        const holdingTractorKey = keys['shift'] || keys['e'] || tractorHoldRef.current;
         const wantsToFire =
           (isMouseDown || keys['j'] || keys['z'] || autoFireRef.current) && !holdingTractorKey;
 
@@ -1712,6 +1741,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                     // Thermonuclear Chain Explosion! Damages nearby enemies & clears enemy eggs!
                     screenShake = 0.42;
                     soundEngine.playOverdriveNova();
+                    void hapticMedium();
                     spawnParticles(
                       tp.x,
                       tp.y,
@@ -2008,6 +2038,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               propsRef.current.onScoreAndScrapChange(250, 12, 0);
             } else if (d.kind === 'DRUMSTICK') {
               soundEngine.playSalvagePickup(false);
+              void hapticLight();
               ship.hp = Math.min(curMetrics.maxHp, ship.hp + (d.healAmount || 8));
               ship.overdriveEnergy = Math.min(100, ship.overdriveEnergy + 8);
               propsRef.current.onScoreAndScrapChange(75, d.scrapAmount || 6, 0);
@@ -2049,6 +2080,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           }
           if (waveClearDelay > 1.7) {
             waveCompleted = true;
+            void hapticSuccess();
             propsRef.current.onWaveComplete();
             return;
           }
@@ -2239,7 +2271,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
 
       const isTractorActive =
-        keys['shift'] || keys['e'] || ship.timeSinceLastFire >= 0.4 || ship.overdriveTimer > 0;
+        keys['shift'] || keys['e'] || tractorHoldRef.current || ship.timeSinceLastFire >= 0.4 || ship.overdriveTimer > 0;
       drawModularShip(
         ctx,
         ship.x,
@@ -2337,8 +2369,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       canvas.removeEventListener('mousemove', handleMouseMove);
       canvas.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
+      canvas.removeEventListener('touchstart', handleTouchStart);
       canvas.removeEventListener('touchmove', handleTouchMove);
       canvas.removeEventListener('touchend', handleTouchEnd);
+      canvas.removeEventListener('touchcancel', handleTouchEnd);
       canvas.removeEventListener('contextmenu', handleContextMenu);
     };
   }, [wave]);
@@ -2361,11 +2395,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto px-4 py-3 flex flex-col gap-3">
+    <div className="game-arena-shell w-full max-w-[1200px] mx-auto px-2 sm:px-4 py-1.5 sm:py-3 flex flex-col gap-1.5 sm:gap-3">
       {/* High-Clarity Zero-Truncation Top Tactical HUD Bar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-4 py-3 shadow-lg items-center">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5 lg:gap-3.5 bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 sm:px-4 py-1.5 sm:py-2 lg:py-3 shadow-lg items-center">
         {/* ZONE 1 (Left - 4 Cols): Independent HP & Shield Bars + Wave/Combo Telemetry */}
-        <div className="lg:col-span-4 flex flex-col gap-2">
+        <div className="md:col-span-4 flex flex-col gap-1 lg:gap-2">
           {/* Top Row: Wave, Enemies Remaining & Combo Multiplier */}
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 font-mono tabular-nums">
@@ -2428,7 +2462,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         {/* ZONE 2 (Middle - 3.5/3 Cols): Weapon Heat Gauge & Interactive Overdrive Charge Bar */}
-        <div className="lg:col-span-3 flex flex-col gap-2 border-y lg:border-y-0 lg:border-x border-slate-800 py-2.5 lg:py-0 lg:px-3.5">
+        <div className="md:col-span-3 flex flex-col gap-1 lg:gap-2 border-y md:border-y-0 md:border-x border-slate-800 py-1.5 md:py-0 md:px-2.5 lg:px-3.5">
           {/* Weapon Thermal Gauge */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px]">
@@ -2508,7 +2542,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </div>
 
         {/* ZONE 3 (Right - 5 Cols): 4 Non-Truncated Module Badges & Quick Controls */}
-        <div className="lg:col-span-5 flex items-center justify-between gap-2.5">
+        <div className="md:col-span-5 flex items-center justify-between gap-1.5 lg:gap-2.5">
           <div className="grid grid-cols-4 gap-1.5 flex-1">
             {(
               [
@@ -2563,7 +2597,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               }`}
             >
               <Crosshair className="w-3.5 h-3.5" />
-              <span>Tự Bắn</span>
+              <span className="hidden lg:inline">Tự Bắn</span>
             </button>
             <button
               onClick={onOpenHangar}
@@ -2615,7 +2649,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       )}
 
       {/* Main Arena Canvas Container */}
-      <div className="relative w-full aspect-[1080/660] max-h-[72vh] mx-auto bg-[#090D16] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+      <div className="relative w-full aspect-[1080/660] max-h-[calc(100dvh-96px)] md:max-h-[calc(100dvh-110px)] lg:max-h-[72vh] mx-auto bg-[#090D16] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
         <canvas
           ref={canvasRef}
           className="w-full h-full block cursor-crosshair touch-none"
@@ -2623,20 +2657,88 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
         {/* Wave Announcement Overlay */}
         {hudState.recentBanner && (
-          <div className="pointer-events-none absolute top-8 inset-x-0 flex justify-center">
-            <div className="px-6 py-2.5 bg-slate-950/85 border border-slate-700 rounded-xl text-center">
-              <div className="text-sm md:text-base font-bold font-display text-amber-400 tracking-wide">
+          <div className="pointer-events-none absolute top-4 sm:top-8 inset-x-0 flex justify-center px-2">
+            <div className="px-4 sm:px-6 py-1.5 sm:py-2.5 bg-slate-950/85 border border-slate-700 rounded-xl text-center">
+              <div className="text-xs sm:text-sm md:text-base font-bold font-display text-amber-400 tracking-wide">
                 {hudState.recentBanner}
               </div>
-              <div className="text-xs text-slate-400 mt-0.5">
+              <div className="hidden sm:block text-xs text-slate-400 mt-0.5">
                 Nhả chuột bắn hoặc nhấn giữ [Shift / E] để bật Tia Nam Châm hút Linh Kiện rơi ra
               </div>
             </div>
           </div>
         )}
 
-        {/* Bottom Tactical Controls Bar inside Canvas Footer */}
-        <div className="pointer-events-none absolute bottom-3 inset-x-4 flex items-center justify-between text-xs text-slate-400">
+        {/* Mobile Touch Controls Overlay (hidden on desktop md+) */}
+        <div className="md:hidden absolute bottom-2 left-2 flex items-center gap-2 z-20">
+          <button
+            type="button"
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              setTractorHold(true);
+              void hapticLight();
+            }}
+            onTouchEnd={(e) => {
+              e.stopPropagation();
+              setTractorHold(false);
+            }}
+            onTouchCancel={() => setTractorHold(false)}
+            onMouseDown={() => setTractorHold(true)}
+            onMouseUp={() => setTractorHold(false)}
+            onMouseLeave={() => setTractorHold(false)}
+            className={`px-3 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none touch-none ${
+              tractorHold || hudState.tractorActive
+                ? 'bg-sky-500/35 border-sky-300 text-sky-100'
+                : 'bg-slate-950/75 border-slate-700/80 text-slate-200'
+            }`}
+          >
+            <Magnet className="w-3.5 h-3.5" />
+            <span>Hút</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAutoFire((v) => !v);
+              void hapticLight();
+            }}
+            className={`px-3 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
+              autoFire
+                ? 'bg-emerald-500/35 border-emerald-400 text-emerald-100'
+                : 'bg-slate-950/75 border-slate-700/80 text-slate-300'
+            }`}
+          >
+            <Crosshair className="w-3.5 h-3.5" />
+            <span>{autoFire ? 'Tự Bắn: BẬT' : 'Tự Bắn'}</span>
+          </button>
+        </div>
+
+        <div className="md:hidden absolute bottom-2 right-2 flex items-center gap-2 z-20">
+          <button
+            type="button"
+            onClick={() => triggerOverdriveRef.current()}
+            disabled={!canOverdrive}
+            className={`px-3.5 py-2 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
+              hudState.overdriveActive
+                ? 'bg-amber-500/50 border-amber-200 text-white'
+                : canOverdrive
+                  ? 'bg-amber-500/35 border-amber-400 text-amber-200 animate-pulse'
+                  : 'bg-slate-950/75 border-slate-800 text-slate-500'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>
+              {hudState.overdriveActive
+                ? 'NOVA!'
+                : canOverdrive
+                  ? 'OVERDRIVE'
+                  : `${hudState.overdriveEnergy}%`}
+            </span>
+          </button>
+        </div>
+
+        {/* Bottom Tactical Controls Bar inside Canvas Footer (desktop) */}
+        <div className="pointer-events-none hidden md:flex absolute bottom-3 inset-x-4 items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-3 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800/80">
             <span>Di chuyển: Chuột / WASD</span>
             <span>·</span>

@@ -3,16 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
+import { SplashScreen } from '@capacitor/splash-screen';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   BookOpen,
   Magnet,
   Play,
   RotateCcw,
   Sparkles,
+  Volume2,
+  VolumeX,
   Wrench,
 } from 'lucide-react';
 import { soundEngine } from './audio/soundEngine';
+import { hapticLight, hapticMedium } from './utils/haptics';
 import { CodexModal } from './components/CodexModal';
 import { GameCanvas } from './components/GameCanvas';
 import { HangarModal } from './components/HangarModal';
@@ -48,6 +55,7 @@ interface SavedCampaignState {
   loadout: ShipLoadout;
   inventory: SalvagePart[];
   hullUpgrades: HullUpgrades;
+  muted?: boolean;
 }
 
 function loadSavedCampaign(): Partial<SavedCampaignState> {
@@ -67,7 +75,16 @@ export default function App() {
 
   const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
   const [showCodex, setShowCodex] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState<boolean>(() => {
+    const savedMuted = Boolean(initialSaved.muted);
+    soundEngine.muted = savedMuted;
+    return savedMuted;
+  });
+
+  const gameStateRef = useRef<GameState>(gameState);
+  const showCodexRef = useRef<boolean>(showCodex);
+  gameStateRef.current = gameState;
+  showCodexRef.current = showCodex;
 
   // Player Ship State (hydrated from localStorage if available)
   const [chassis, setChassis] = useState<HullChassis>(() => {
@@ -131,17 +148,81 @@ export default function App() {
         loadout,
         inventory,
         hullUpgrades,
+        muted,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors
     }
-  }, [score, highScore, wave, scrap, chassis, loadout, inventory, hullUpgrades]);
+  }, [score, highScore, wave, scrap, chassis, loadout, inventory, hullUpgrades, muted]);
+
+  // Android / Web lifecycle: auto-pause on background, handle hardware Back, configure status bar
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && gameStateRef.current === 'PLAYING') {
+        setGameState('PAUSED');
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    let disposed = false;
+    const listeners: Array<{ remove: () => Promise<void> }> = [];
+
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+      StatusBar.setBackgroundColor({ color: '#0A192F' }).catch(() => {});
+      SplashScreen.hide().catch(() => {});
+
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive && gameStateRef.current === 'PLAYING') {
+          setGameState('PAUSED');
+        }
+      })
+        .then((handle) => {
+          if (disposed) handle.remove().catch(() => {});
+          else listeners.push(handle);
+        })
+        .catch(() => {});
+
+      CapApp.addListener('backButton', () => {
+        if (showCodexRef.current) {
+          setShowCodex(false);
+          return;
+        }
+        const st = gameStateRef.current;
+        if (st === 'PLAYING') {
+          setGameState('PAUSED');
+        } else if (st === 'PAUSED') {
+          setGameState('PLAYING');
+        } else if (st === 'HANGAR_UPGRADE') {
+          setGameState('TITLE_MENU');
+        } else if (st === 'WAVE_SUMMARY' || st === 'GAME_OVER') {
+          setGameState('TITLE_MENU');
+        } else {
+          CapApp.exitApp().catch(() => {});
+        }
+      })
+        .then((handle) => {
+          if (disposed) handle.remove().catch(() => {});
+          else listeners.push(handle);
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      for (const l of listeners) {
+        l.remove().catch(() => {});
+      }
+    };
+  }, []);
 
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
     soundEngine.muted = next;
+    void hapticLight();
   };
 
   const metrics = computeShipMetrics(chassis, loadout, hullUpgrades);
@@ -158,6 +239,7 @@ export default function App() {
       [part.slot]: part,
     }));
     soundEngine.playSalvagePickup(true);
+    void hapticLight();
   };
 
   const handleUnequipSlot = (slot: SlotType) => {
@@ -169,6 +251,7 @@ export default function App() {
       [slot]: null as unknown as SalvagePart,
     }));
     soundEngine.playSalvagePickup(false);
+    void hapticLight();
   };
 
   const handleUpgradeEquippedSlot = (slot: SlotType) => {
@@ -231,6 +314,7 @@ export default function App() {
       ]);
     }
     soundEngine.playOverdriveNova();
+    void hapticMedium();
   };
 
   const handleUpgradeHullStat = (stat: keyof HullUpgrades) => {
@@ -276,12 +360,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0A192F] text-slate-100 flex flex-col">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="flex items-center justify-between gap-8 px-6 py-4 border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-sm">
+      {/* Strict 3-Zone Top Bar Contract (hidden during active mobile play for max viewport) */}
+      <header
+        className={`flex items-center justify-between gap-3 sm:gap-8 px-4 sm:px-6 py-2.5 sm:py-4 border-b border-slate-800/90 bg-slate-950/70 backdrop-blur-sm ${
+          gameState === 'PLAYING' || gameState === 'PAUSED' ? 'hidden md:flex' : 'flex'
+        }`}
+      >
         {/* Zone 1: Brand Title */}
         <button
           onClick={() => setGameState('TITLE_MENU')}
-          className="text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
+          className="text-base sm:text-lg font-bold font-display tracking-tight text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
         >
           Cluck Armada
         </button>
@@ -314,13 +402,20 @@ export default function App() {
           </button>
         </nav>
 
-        {/* Zone 3: 1 Primary Action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Quick mobile sound toggle + Primary Action */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={toggleMute}
+            aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+            className="md:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+          >
+            {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+          </button>
           <button
             onClick={() =>
               setGameState(gameState === 'PLAYING' ? 'HANGAR_UPGRADE' : 'PLAYING')
             }
-            className="px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {gameState === 'PLAYING' ? 'Mở Xưởng Độ Tàu' : 'Xuất Kích Ngay'}
           </button>
@@ -330,7 +425,7 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col justify-center">
         {gameState === 'TITLE_MENU' && (
-          <div className="w-full max-w-[1200px] mx-auto px-6 py-10">
+          <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-4 sm:py-10">
             {/* 2-Column Hero Split */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               {/* Left 7 Columns: Title, Core Twist & CTA */}
@@ -556,13 +651,13 @@ export default function App() {
 
       {/* Pause Modal */}
       {gameState === 'PAUSED' && (
-        <div className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-5">
-            <h2 className="text-2xl font-bold text-slate-100">Tạm Dừng Trận Đấu</h2>
-            <p className="text-sm text-slate-400">
+        <div className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 text-center space-y-4 my-auto">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-100">Tạm Dừng Trận Đấu</h2>
+            <p className="text-xs sm:text-sm text-slate-400">
               Bạn có thể tiếp tục chiến đấu ngay hoặc mở Xưởng Cơ Khí để hoán đổi linh kiện.
             </p>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               <button
                 onClick={() => setGameState('PLAYING')}
                 className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl cursor-pointer"
@@ -574,6 +669,13 @@ export default function App() {
                 className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl cursor-pointer"
               >
                 Mở Xưởng Độ Tàu (Hangar)
+              </button>
+              <button
+                onClick={toggleMute}
+                className="w-full py-2.5 bg-slate-800/70 hover:bg-slate-700 text-slate-200 font-medium text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+                <span>{muted ? 'Âm Thanh: Đang Tắt' : 'Âm Thanh: Đang Bật'}</span>
               </button>
               <button
                 onClick={() => setGameState('TITLE_MENU')}

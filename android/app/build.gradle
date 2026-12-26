@@ -18,6 +18,7 @@ android {
     }
     buildTypes {
         debug {
+            applicationIdSuffix ".boss3d"
             versionNameSuffix "-debug"
         }
         release {

@@ -125,6 +125,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
   onCloseAndLaunch,
 }) => {
   const inventorySectionRef = useRef<HTMLDivElement>(null);
+  const overviewRef = useRef<HTMLElement>(null);
   const [activeTab, setActiveTab] = useState<HangarTab>('LOADOUT_INVENTORY');
   const [selectedSlotFilter, setSelectedSlotFilter] = useState<SlotType | 'ALL'>('ALL');
   const [hoveredSlot, setHoveredSlot] = useState<SlotType | null>(null);
@@ -295,7 +296,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 </div>
                 <div className="text-base font-black font-mono text-amber-400 tabular-nums">
                   {scrap.toLocaleString()}{' '}
-                  <span className="text-xs font-normal text-amber-200/80">SCRAP</span>
+
                 </div>
               </div>
             </div>
@@ -317,7 +318,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
 
         {/* Main Scrollable Engineering Workspace */}
         <div className="hangar-body flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          <section className="hangar-overview" aria-label="Cấu hình tàu">
+          <section ref={overviewRef} className="hangar-overview" aria-label="Cấu hình tàu">
             <div className="hangar-stage">
               <div className="hull-picker" role="group" aria-label="Khung tàu">
                 <div className="section-label">Khung tàu</div>
@@ -332,7 +333,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   ))}
                 </div>
               </div>
-              <ShipPreviewCanvas chassis={chassis} loadout={loadout} scale={1.85}
+              <ShipPreviewCanvas chassis={chassis} loadout={loadout} scale={2.1}
                 className="hangar-preview" heightClass="hangar-preview-canvas"
                 isDrydockGantry={true} highlightedSlot={activeHighlightedSlot} />
               <div className="hangar-stats" aria-label="Thông số tàu">
@@ -474,6 +475,11 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                 </button>
               </div>
 
+              <button data-ui-button="standard" type="button" className="back-to-ship"
+                onClick={() => overviewRef.current?.scrollIntoView({ block: 'start' })}>
+                <ArrowRight className="w-4 h-4 rotate-180" /> Về tàu
+              </button>
+
               {commonParts.length > 0 && activeTab === 'LOADOUT_INVENTORY' && (
                 <button data-ui-button="standard"
                   onClick={() => handleBulkScrapByRarity('COMMON')}
@@ -525,9 +531,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                       })}
                     </div>
 
-                    <div className="text-xs text-slate-400">
-                      Bấm <strong>Lắp lên tàu</strong> để gắn mô-đun vào đúng vị trí trên giàn chiến cơ phía trên
-                    </div>
+
                   </div>
 
                   {filteredInventory.length === 0 ? (
@@ -620,7 +624,10 @@ export const HangarModal: React.FC<HangarModalProps> = ({
 
                             <div className="mt-3 pt-2.5 border-t border-slate-800 flex items-center gap-2">
                               <button data-ui-button="standard"
-                                onClick={() => onEquipPart(part)}
+                                onClick={() => {
+                                  setFocusedSlot(part.slot);
+                                  onEquipPart(part);
+                                }}
                                 className="flex-1 py-1.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all cursor-pointer"
                               >
                                 Lắp lên tàu

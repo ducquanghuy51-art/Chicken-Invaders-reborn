@@ -659,7 +659,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
       <canvas ref={canvasRef} className={`w-full ${heightClass} block object-cover`} />
 
       {/* Top-Left Telemetry Hint */}
-      <div className="absolute top-2 left-2.5 pointer-events-none flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-md border border-slate-800/80">
+      <div className="preview-hint absolute top-2 left-2.5 pointer-events-none flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-md border border-slate-800/80">
         <span className="text-sky-400 font-bold">{chassis.id}</span>
         {!compact && (
           <>
@@ -689,7 +689,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
             }`}
           >
             <Crosshair className="w-3 h-3" />
-            <span className={compact ? 'hidden sm:inline' : ''}>Bắn Thử</span>
+            <span className={compact ? 'hidden sm:inline' : ''}>Bắn thử</span>
           </button>
           <button data-ui-button="preview"
             onClick={() => setOverdriveDemo((v) => !v)} aria-label="Thử Overdrive" aria-pressed={overdriveDemo}

@@ -541,3 +541,64 @@ p { line-height: 1.55; }
   .hangar-config { padding: 9px; }
   .module-actions [data-ui-button], [data-ui-button].slot-choice { min-height: 34px; }
 }
+
+/* Let the ship fill its preview and keep controls outside the artwork. */
+.hangar-preview canvas.hangar-preview-canvas {
+  height: clamp(210px, 35dvh, 310px);
+  object-fit: cover;
+}
+.hangar-preview .preview-bottom {
+  position: static;
+  padding: 5px 8px;
+  border-top: 1px solid #28384e;
+  background: #101b2d;
+}
+.hangar-preview .preview-toolbar { position: static; }
+.hangar-overview { scroll-margin-top: 8px; }
+[data-ui-button].back-to-ship {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #34445b;
+  border-radius: 8px;
+  color: #b8c7d9;
+  background: #142136;
+  font-size: 0.8125rem;
+}
+@media (max-width: 600px) {
+  .hangar-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: 8px 10px;
+  }
+  .hangar-header-info { grid-column: 1; grid-row: 1; }
+  .hangar-header-actions { display: contents; }
+  .hangar-intro { display: none; }
+  [data-ui-button].hangar-close { grid-column: 2; grid-row: 1; }
+  .hangar-wallet {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+    width: fit-content;
+    padding: 5px 8px;
+  }
+  .hangar-wallet > div { display: flex; align-items: baseline; gap: 6px; }
+  .hangar-launch { grid-column: 2; grid-row: 2; }
+  .hangar-preview canvas.hangar-preview-canvas { height: clamp(160px, 25dvh, 230px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hangar-preview canvas.hangar-preview-canvas { height: 150px; }
+}
+
+@media (max-width: 600px) {
+  .hangar-header-info { grid-column: 1 / -1; padding-right: 44px; }
+  [data-ui-button].hangar-close {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+}

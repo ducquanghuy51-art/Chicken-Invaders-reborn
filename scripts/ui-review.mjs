@@ -48,6 +48,9 @@ try {
     await shot('hangar-slot');
     await hangar.getByRole('button', { name: /^Xem linh kiện/ }).click();
     await shot('hangar-inventory');
+    await hangar.getByRole('button', { name: 'Lắp lên tàu' }).first().click();
+    const selectedSlot = await hangar.locator('.slot-choice[aria-pressed="true"]').innerText();
+    if (selectedSlot.includes('Chưa lắp')) throw new Error(size.name + ': equipment was not installed');
     await hangar.getByRole('button', { name: /^Hợp nhất/ }).click();
     await shot('hangar-fusion');
     await hangar.getByRole('button', { name: /^Cộng hưởng & khung tàu/ }).click();
@@ -74,8 +77,13 @@ try {
     await page.getByRole('button', { name: 'Tạm dừng', exact: true }).waitFor();
     await shot('game');
     await page.getByRole('button', { name: 'Tạm dừng', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Tạm dừng' }).waitFor();
+    const pause = page.getByRole('dialog', { name: 'Tạm dừng' });
+    await pause.waitFor();
     await shot('pause');
+    await pause.getByRole('button', { name: 'Mở xưởng trang bị' }).click();
+    await page.getByRole('dialog', { name: 'Xưởng trang bị' })
+      .getByRole('button', { name: 'Đóng xưởng' }).click();
+    await page.getByRole('dialog', { name: 'Tạm dừng' }).waitFor();
     if (errors.length) throw new Error(size.name + ': ' + errors.join('; '));
     await context.close();
   }

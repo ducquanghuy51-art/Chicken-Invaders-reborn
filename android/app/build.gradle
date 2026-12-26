@@ -18,6 +18,7 @@ android {
     }
     buildTypes {
         debug {
+            applicationIdSuffix ".loot"
             versionNameSuffix "-debug"
         }
         release {

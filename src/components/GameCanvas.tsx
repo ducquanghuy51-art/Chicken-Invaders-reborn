@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Crosshair,
   Flame,
+  House,
   Magnet,
   Pause,
   Sparkles,
@@ -20,10 +21,10 @@ import {
 import {
   drawCyberChicken,
   drawFloatingDrop,
-  drawModularShip,
   drawParticlesAndArcs,
   drawProjectile,
 } from '../game/canvasRenderer';
+import { drawModularShip } from '../game/shipRenderer';
 import {
   drawGlowCircle,
   getBackgroundCanvas,
@@ -68,6 +69,7 @@ interface GameCanvasProps {
   onGameOver: () => void;
   onTogglePause: () => void;
   onOpenHangar: () => void;
+  onReturnHome: () => void;
 }
 
 interface Star {
@@ -93,6 +95,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onGameOver,
   onTogglePause,
   onOpenHangar,
+  onReturnHome,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [autoFire, setAutoFire] = useState<boolean>(false);
@@ -2684,16 +2687,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button data-ui-button="hud"
-              onClick={() => setAutoFire((v) => !v)}
-              title="Bật/tắt tự bắn (C)" aria-label="Tự bắn" aria-pressed={autoFire}
-              className={`px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                autoFire
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
-              }`}
+              onClick={onReturnHome}
+              title="Về trang chính" aria-label="Về trang chính"
+              className="px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0 bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700"
             >
-              <Crosshair className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Tự Bắn</span>
+              <House className="w-4 h-4" />
+              <span className="hidden lg:inline">Trang chính</span>
             </button>
             <button data-ui-button="hud"
               onClick={onOpenHangar}

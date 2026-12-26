@@ -431,12 +431,12 @@ export default function App() {
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-500/25 to-amber-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
                   <span className="text-sm sm:text-base font-black font-display text-amber-400">
-                    CA
+                    CI
                   </span>
                 </div>
                 <div className="min-w-0 leading-tight">
                   <div className="text-sm sm:text-base font-extrabold font-display tracking-wide text-slate-100 truncate">
-                    CLUCK ARMADA
+                    Chicken Invaders Reborn
                   </div>
                   <div className="text-xs font-mono text-amber-400/90 uppercase tracking-wider">
                     Wave {wave} · Cyber Salvage
@@ -483,7 +483,7 @@ export default function App() {
                 <ShipPreviewCanvas
                   chassis={chassis}
                   loadout={loadout}
-                  scale={1.4}
+                  scale={2.65}
                   compact={true}
                   className="flex-1 min-h-0"
                   heightClass="h-full"
@@ -653,6 +653,7 @@ export default function App() {
               setGameState((st) => (st === 'PAUSED' ? 'PLAYING' : 'PAUSED'))
             }
             onOpenHangar={() => openHangar()}
+            onReturnHome={() => setGameState('TITLE_MENU')}
           />
         )}
       </main>

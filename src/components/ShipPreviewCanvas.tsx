@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Crosshair, Flame, Shield } from 'lucide-react';
 import {
-  drawModularShip,
   drawParticlesAndArcs,
   drawProjectile,
 } from '../game/canvasRenderer';
+import { drawModularShip } from '../game/shipRenderer';
 import { ELEMENT_META, SLOT_LABELS } from '../game/salvageData';
 import {
   HullChassis,
@@ -130,8 +130,10 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
 
     const W = isDrydockGantry ? 560 : compact ? 520 : 420;
     const H = isDrydockGantry ? 360 : compact ? 360 : 220;
-    canvas.width = W;
-    canvas.height = H;
+    const density = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+    canvas.width = Math.round(W * density);
+    canvas.height = Math.round(H * density);
+    ctx.setTransform(density, 0, 0, density, 0, 0);
 
     const demoProjectiles: Projectile[] = [];
     const demoFlashes: MuzzleFlash[] = [];
@@ -213,7 +215,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
       }
 
       const shipX = W / 2;
-      const shipY = isGantry ? H * 0.57 : H * 0.65;
+      const shipY = isGantry ? H * 0.57 : compact ? H * 0.49 : H * 0.65;
 
       const targetBank = pointerBankRef.current.active
         ? pointerBankRef.current.normX * 0.3

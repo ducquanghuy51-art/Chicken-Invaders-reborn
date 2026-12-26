@@ -132,29 +132,67 @@ export default function App() {
   const [chickensDefeated, setChickensDefeated] = useState(0);
   const [partsSalvaged, setPartsSalvaged] = useState(2);
 
-  // Persist Full Campaign & Hangar State to localStorage
+  // Persist Full Campaign & Hangar State to localStorage (debounced to avoid blocking game loop!)
+  const latestSaveRef = useRef<SavedCampaignState | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     const nextHigh = Math.max(score, highScore);
     if (nextHigh !== highScore) {
       setHighScore(nextHigh);
     }
-    try {
-      const payload: SavedCampaignState = {
-        highScore: nextHigh,
-        wave,
-        score,
-        scrap,
-        chassisId: chassis.id,
-        loadout,
-        inventory,
-        hullUpgrades,
-        muted,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // ignore storage errors
+    latestSaveRef.current = {
+      highScore: nextHigh,
+      wave,
+      score,
+      scrap,
+      chassisId: chassis.id,
+      loadout,
+      inventory,
+      hullUpgrades,
+      muted,
+    };
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
     }
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      if (latestSaveRef.current) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(latestSaveRef.current));
+        } catch {
+          // ignore storage errors
+        }
+      }
+    }, 900);
   }, [score, highScore, wave, scrap, chassis, loadout, inventory, hullUpgrades, muted]);
+
+  // Flush pending localStorage save immediately when app goes background or unmounts
+  useEffect(() => {
+    const flushSave = () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      if (latestSaveRef.current) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(latestSaveRef.current));
+        } catch {
+          // ignore storage errors
+        }
+      }
+    };
+    const onVis = () => {
+      if (document.hidden) flushSave();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', flushSave);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', flushSave);
+      flushSave();
+    };
+  }, []);
 
   // Android / Web lifecycle: auto-pause on background, handle hardware Back, configure status bar
   useEffect(() => {

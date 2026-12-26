@@ -1,3 +1,4 @@
+import { drawGlowCircle, getGlowSprite } from './renderCache';
 import { ELEMENT_META, RARITY_META } from './salvageData';
 import {
   EnemyEntity,
@@ -47,15 +48,20 @@ function drawEnginePlume(
 
   ctx.globalCompositeOperation = 'lighter';
 
-  // 1. Wide ambient plasma bloom
-  const bloomGrad = ctx.createRadialGradient(0, 4, 1, 0, totalLen * 0.45, width * 2.4);
-  bloomGrad.addColorStop(0, isOverdrive ? 'rgba(251, 191, 36, 0.55)' : `${color}66`);
-  bloomGrad.addColorStop(0.6, isOverdrive ? 'rgba(239, 68, 68, 0.22)' : `${color}22`);
-  bloomGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
-  ctx.fillStyle = bloomGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, totalLen * 0.4, width * 1.7, totalLen * 0.75, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // 1. Wide ambient plasma bloom (cached offscreen glow sprite)
+  const bloomSprite = getGlowSprite(
+    isOverdrive ? 'rgba(251, 191, 36, 0.55)' : `${color}66`,
+    isOverdrive ? 'rgba(239, 68, 68, 0.22)' : `${color}22`,
+    'rgba(15, 23, 42, 0)',
+    0.6
+  );
+  ctx.drawImage(
+    bloomSprite,
+    -width * 1.7,
+    totalLen * 0.4 - totalLen * 0.75,
+    width * 3.4,
+    totalLen * 1.5
+  );
 
   // 2. Supersonic outer jet cone
   const outerGrad = ctx.createLinearGradient(0, 0, 0, totalLen * 1.35);
@@ -670,14 +676,16 @@ export function drawModularShip(
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const auraR = 56 + Math.sin(time * 22) * 5;
-    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, auraR);
-    grad.addColorStop(0, 'rgba(251, 191, 36, 0.48)');
-    grad.addColorStop(0.55, 'rgba(234, 88, 12, 0.22)');
-    grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, auraR, 0, Math.PI * 2);
-    ctx.fill();
+    drawGlowCircle(
+      ctx,
+      0,
+      0,
+      auraR,
+      'rgba(251, 191, 36, 0.48)',
+      'rgba(234, 88, 12, 0.22)',
+      'rgba(245, 158, 11, 0)',
+      0.55
+    );
 
     // Hard-light Overdrive Energy Pinions (Sweep out from behind wings)
     const wingBeat = Math.sin(time * 18) * 3;
@@ -1125,14 +1133,16 @@ export function drawModularShip(
 
   // Incandescent Singularity Heart
   const coreRadius = loadout.reactorCore ? 4.8 : 3.2;
-  const coreGrad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, coreRadius * 1.9);
-  coreGrad.addColorStop(0, '#FFFFFF');
-  coreGrad.addColorStop(0.55, isOverdrive ? '#FDE047' : coreColor);
-  coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = coreGrad;
-  ctx.beginPath();
-  ctx.arc(0, 0, coreRadius * 1.9, 0, Math.PI * 2);
-  ctx.fill();
+  drawGlowCircle(
+    ctx,
+    0,
+    0,
+    coreRadius * 1.9,
+    '#FFFFFF',
+    isOverdrive ? '#FDE047' : coreColor,
+    'rgba(0,0,0,0)',
+    0.55
+  );
 
   ctx.restore();
 
@@ -1926,16 +1936,16 @@ export function drawCyberChicken(
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const auraR = r * 1.65 + Math.sin(time * 24) * 6;
-    const auraGrad = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, auraR);
-    auraGrad.addColorStop(
+    drawGlowCircle(
+      ctx,
       0,
-      isEmperor ? 'rgba(250, 204, 21, 0.38)' : 'rgba(239, 68, 68, 0.42)'
+      0,
+      auraR,
+      isEmperor ? 'rgba(250, 204, 21, 0.38)' : 'rgba(239, 68, 68, 0.42)',
+      isEmperor ? 'rgba(250, 204, 21, 0.16)' : 'rgba(239, 68, 68, 0.18)',
+      'rgba(0, 0, 0, 0)',
+      0.5
     );
-    auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = auraGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, auraR, 0, Math.PI * 2);
-    ctx.fill();
     ctx.restore();
   }
 
@@ -2324,13 +2334,7 @@ export function drawFloatingDrop(
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
-    halo.addColorStop(0, `${rarityMeta.color}55`);
-    halo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, 0, 26, 0, Math.PI * 2);
-    ctx.fill();
+    drawGlowCircle(ctx, 0, 0, 26, `${rarityMeta.color}55`, `${rarityMeta.color}20`, 'rgba(0,0,0,0)', 0.5);
     ctx.restore();
 
     drawHexagonPath(ctx, 16);
@@ -2415,33 +2419,16 @@ export function drawProjectile(
 
   if (proj.isEnemy) {
     if (proj.kind === 'LASER_EGG') {
-      ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 15);
-      glow.addColorStop(0, '#FFFFFF');
-      glow.addColorStop(0.4, '#10B981');
-      glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlowCircle(ctx, 0, 0, 15, '#FFFFFF', '#10B981', 'rgba(16, 185, 129, 0)', 0.4);
 
       ctx.fillStyle = '#A7F3D0';
       ctx.beginPath();
       ctx.ellipse(0, 0, 4.5, 13, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     } else if (proj.kind === 'CRYO_GLOBE') {
-      ctx.save();
       ctx.rotate(time * 5);
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, proj.radius * 2);
-      glow.addColorStop(0, '#E0F2FE');
-      glow.addColorStop(0.5, '#38BDF8');
-      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, proj.radius * 2, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlowCircle(ctx, 0, 0, proj.radius * 2, '#E0F2FE', '#38BDF8', 'rgba(56, 189, 248, 0)', 0.5);
 
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1.6;
@@ -2451,7 +2438,6 @@ export function drawProjectile(
       ctx.moveTo(0, -proj.radius);
       ctx.lineTo(0, proj.radius);
       ctx.stroke();
-      ctx.restore();
     } else {
       ctx.fillStyle = '#FEF3C7';
       ctx.strokeStyle = '#F59E0B';
@@ -2476,14 +2462,16 @@ export function drawProjectile(
     const r = proj.radius * (proj.empowered ? 1.22 : 1.0);
 
     const bloomRadius = r * (proj.element === 'LASER' ? 3.2 : 2.9);
-    const bloomGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, bloomRadius);
-    bloomGrad.addColorStop(0, proj.color);
-    bloomGrad.addColorStop(0.5, proj.secondaryColor || `${proj.color}66`);
-    bloomGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = bloomGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, bloomRadius, 0, Math.PI * 2);
-    ctx.fill();
+    drawGlowCircle(
+      ctx,
+      0,
+      0,
+      bloomRadius,
+      proj.color,
+      proj.secondaryColor || `${proj.color}66`,
+      'rgba(0, 0, 0, 0)',
+      0.5
+    );
 
     if (proj.element === 'PLASMA') {
       ctx.fillStyle = '#F97316';
@@ -2598,100 +2586,115 @@ export function drawParticlesAndArcs(
   shockwaves: ShockwaveRing[] = [],
   muzzleFlashes: MuzzleFlash[] = []
 ) {
-  for (const sw of shockwaves) {
+  // Pass 1: Batched additive ('lighter') pass for shockwaves, muzzle flashes, lightning arcs, streaks & orbs
+  if (shockwaves.length > 0 || muzzleFlashes.length > 0 || arcs.length > 0 || particles.length > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.max(0, sw.alpha);
-    ctx.strokeStyle = sw.color;
-    ctx.lineWidth = sw.lineWidth;
-    ctx.translate(sw.x, sw.y);
 
-    if (sw.hexagonal) {
-      drawHexagonPath(ctx, sw.radius);
-      ctx.stroke();
-    } else {
+    for (let i = 0; i < shockwaves.length; i++) {
+      const sw = shockwaves[i];
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = sw.lineWidth;
+      if (sw.hexagonal) {
+        ctx.save();
+        ctx.translate(sw.x, sw.y);
+        drawHexagonPath(ctx, sw.radius);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    for (let i = 0; i < muzzleFlashes.length; i++) {
+      const mf = muzzleFlashes[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, mf.alpha);
+      ctx.translate(mf.x, mf.y);
+      ctx.rotate(mf.angle);
+
+      drawGlowCircle(ctx, 0, 0, mf.radius, '#FFFFFF', mf.color, 'rgba(0,0,0,0)', 0.45);
+
+      ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(0, 0, sw.radius, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, mf.radius * 1.25, mf.radius * 0.22, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, mf.radius * 0.22, mf.radius * 1.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < arcs.length; i++) {
+      const arc = arcs[i];
+      ctx.globalAlpha = Math.max(0, arc.alpha);
+
+      const segments = 5;
+      const dx = (arc.x2 - arc.x1) / segments;
+      const dy = (arc.y2 - arc.y1) / segments;
+      ctx.beginPath();
+      ctx.moveTo(arc.x1, arc.y1);
+      for (let s = 1; s < segments; s++) {
+        ctx.lineTo(
+          arc.x1 + dx * s + (Math.random() - 0.5) * 22,
+          arc.y1 + dy * s + (Math.random() - 0.5) * 22
+        );
+      }
+      ctx.lineTo(arc.x2, arc.y2);
+
+      ctx.strokeStyle = arc.color;
+      ctx.lineWidth = 4.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     }
-    ctx.restore();
-  }
 
-  for (const mf of muzzleFlashes) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.max(0, mf.alpha);
-    ctx.translate(mf.x, mf.y);
-    ctx.rotate(mf.angle);
-
-    const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, mf.radius);
-    grad.addColorStop(0, '#FFFFFF');
-    grad.addColorStop(0.45, mf.color);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, mf.radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, mf.radius * 1.25, mf.radius * 0.22, 0, 0, Math.PI * 2);
-    ctx.ellipse(0, 0, mf.radius * 0.22, mf.radius * 1.25, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  for (const arc of arcs) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.max(0, arc.alpha);
-
-    const segments = 5;
-    const dx = (arc.x2 - arc.x1) / segments;
-    const dy = (arc.y2 - arc.y1) / segments;
-    const pts: { x: number; y: number }[] = [{ x: arc.x1, y: arc.y1 }];
-    for (let s = 1; s < segments; s++) {
-      pts.push({
-        x: arc.x1 + dx * s + (Math.random() - 0.5) * 22,
-        y: arc.y1 + dy * s + (Math.random() - 0.5) * 22,
-      });
+    // Streak particles (batched without save/restore per particle)
+    ctx.lineCap = 'round';
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (p.text || p.kind === 'SHARD') continue;
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      if (p.kind === 'STREAK') {
+        const len = Math.hypot(p.vx, p.vy) || 1;
+        const ux = p.vx / len;
+        const uy = p.vy / len;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size;
+        ctx.beginPath();
+        ctx.moveTo(p.x - ux * p.size * 4.5, p.y - uy * p.size * 4.5);
+        ctx.lineTo(p.x + ux * p.size * 1.5, p.y + uy * p.size * 1.5);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    pts.push({ x: arc.x2, y: arc.y2 });
 
-    ctx.strokeStyle = arc.color;
-    ctx.lineWidth = 4.2;
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let s = 1; s < pts.length; s++) ctx.lineTo(pts[s].x, pts[s].y);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
     ctx.restore();
   }
 
-  for (const p of particles) {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.alpha);
+  // Pass 2: Normal ('source-over') pass for SHARD and floating text particles
+  let fontSet = false;
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
     if (p.text) {
-      ctx.font = '700 12px "JetBrains Mono", monospace';
+      if (!fontSet) {
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        fontSet = true;
+      }
+      ctx.globalAlpha = Math.max(0, p.alpha);
       ctx.fillStyle = p.color;
-      ctx.textAlign = 'center';
       ctx.fillText(p.text, p.x, p.y);
-    } else if (p.kind === 'STREAK') {
-      ctx.globalCompositeOperation = 'lighter';
-      const angle = Math.atan2(p.vy, p.vx);
-      ctx.translate(p.x, p.y);
-      ctx.rotate(angle);
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = p.size;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-p.size * 4.5, 0);
-      ctx.lineTo(p.size * 1.5, 0);
-      ctx.stroke();
     } else if (p.kind === 'SHARD') {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rotation || 0);
       ctx.fillStyle = p.color;
@@ -2702,13 +2705,8 @@ export function drawParticlesAndArcs(
       ctx.lineTo(-p.size * 1.1, 0);
       ctx.closePath();
       ctx.fill();
-    } else {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.restore();
     }
-    ctx.restore();
   }
+  ctx.globalAlpha = 1;
 }

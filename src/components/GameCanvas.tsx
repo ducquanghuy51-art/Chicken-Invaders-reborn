@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Crosshair,
   Flame,
@@ -23,6 +23,12 @@ import {
   drawParticlesAndArcs,
   drawProjectile,
 } from '../game/canvasRenderer';
+import {
+  drawGlowCircle,
+  getBackgroundCanvas,
+  getBossHpGradient,
+  getEnemyProfile,
+} from '../game/renderCache';
 import {
   computeShipMetrics,
   ELEMENT_META,
@@ -95,7 +101,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const tractorHoldRef = useRef<boolean>(false);
   tractorHoldRef.current = tractorHold;
 
-  const metrics = computeShipMetrics(chassis, loadout, hullUpgrades);
+  const metrics = useMemo(
+    () => computeShipMetrics(chassis, loadout, hullUpgrades),
+    [chassis, loadout, hullUpgrades]
+  );
+  const synIdsRef = useRef<Set<string>>(new Set());
+  synIdsRef.current = useMemo(
+    () => new Set(metrics.activeSynergies.map((s) => s.id)),
+    [metrics.activeSynergies]
+  );
 
   const [hudState, setHudState] = useState({
     hp: metrics.maxHp,
@@ -183,13 +197,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     const W = 1080;
     const H = 660;
     canvas.width = W;
     canvas.height = H;
+    const bgCanvas = getBackgroundCanvas(W, H);
 
     const stars: Star[] = Array.from({ length: 85 }, () => ({
       x: Math.random() * W,
@@ -288,7 +303,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               : i % 2 === 1
                 ? 'LASER_COCKATRICE'
                 : 'CRYO_LAYER';
-          const profile = ENEMY_PROFILES.find((e) => e.kind === kind)!;
+          const profile = getEnemyProfile(kind)!;
           const maxHp = Math.round(profile.baseHp * hpScale);
           const tx = side === -1 ? 140 + i * 78 : W - 140 - i * 78;
           const ty = 115 + (i % 2) * 58;
@@ -332,7 +347,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       if (isBossWave) {
         const isEmperor = waveNum % 6 === 0;
         const bossKind: EnemyKind = isEmperor ? 'BOSS_EMPEROR' : 'BOSS_DREADNOUGHT';
-        const profile = ENEMY_PROFILES.find((e) => e.kind === bossKind)!;
+        const profile = getEnemyProfile(bossKind)!;
         const scale = 1 + (waveNum - 3) * 0.22;
         const bossHp = Math.round(profile.baseHp * scale);
 
@@ -417,7 +432,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               kind = 'CRYO_LAYER';
             }
 
-            const profile = ENEMY_PROFILES.find((e) => e.kind === kind)!;
+            const profile = getEnemyProfile(kind)!;
             const maxHp = Math.round(profile.baseHp * hpScale);
             const tx = centerX + Math.cos(angle) * orbitRadius;
             const ty = centerY + Math.sin(angle) * orbitRadius * 0.62;
@@ -475,7 +490,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               kind = 'CRYO_LAYER';
             }
 
-            const profile = ENEMY_PROFILES.find((e) => e.kind === kind)!;
+            const profile = getEnemyProfile(kind)!;
             const maxHp = Math.round(profile.baseHp * hpScale);
             const tx = centerX + Math.cos(angle) * orbitRadius;
             const ty = centerY + Math.sin(angle) * orbitRadius * 0.68;
@@ -543,7 +558,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 }
               }
 
-              const profile = ENEMY_PROFILES.find((e) => e.kind === kind)!;
+              const profile = getEnemyProfile(kind)!;
               const maxHp = Math.round(profile.baseHp * hpScale);
               const tx = startX + c * 86;
               // V_SPEARHEAD pushes the center columns deeper down into a dramatic chevron V!
@@ -621,7 +636,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           hexagonal: shockRadius > 60,
         });
       }
+      const MAX_PARTICLES = 180;
       for (let i = 0; i < count; i++) {
+        if (particles.length >= MAX_PARTICLES) break;
         const angle = Math.random() * Math.PI * 2;
         const isStreak = i % 2 === 0;
         const isShard = i % 5 === 0;
@@ -749,8 +766,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       keys[e.key.toLowerCase()] = false;
     };
 
+    let cachedRect = canvas.getBoundingClientRect();
+    const refreshCanvasRect = () => {
+      cachedRect = canvas.getBoundingClientRect();
+    };
+
     const updatePointerCoords = (clientX: number, clientY: number, isTouch = false) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = cachedRect;
       if (rect.width <= 0 || rect.height <= 0) return;
       const scaleX = W / rect.width;
       const scaleY = H / rect.height;
@@ -765,6 +787,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     };
 
     const handleTouchStart = (e: TouchEvent) => {
+      refreshCanvasRect();
       if (e.touches.length > 0) {
         e.preventDefault();
         updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true);
@@ -787,6 +810,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     };
 
     const handleMouseDown = (e: MouseEvent) => {
+      refreshCanvasRect();
       if (e.button === 0) isMouseDown = true;
       if (e.button === 2) {
         e.preventDefault();
@@ -800,6 +824,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     const handleContextMenu = (e: MouseEvent) => e.preventDefault();
 
+    window.addEventListener('resize', refreshCanvasRect);
+    window.addEventListener('orientationchange', refreshCanvasRect);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     canvas.addEventListener('mousemove', handleMouseMove);
@@ -838,7 +864,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         enemy.isBoss ? 180 : 54
       );
 
-      const profile = ENEMY_PROFILES.find((p) => p.kind === enemy.kind);
+      const profile = getEnemyProfile(enemy.kind);
       const dropChance = profile ? profile.dropChance : 0.25;
 
       drops.push({
@@ -909,7 +935,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         }
       }
 
-      const synIds = new Set(curMetrics.activeSynergies.map((s) => s.id));
+      const synIds = synIdsRef.current;
       const hasTempestArc = synIds.has('syn_plasma_volt');
       const hasThermalShock = synIds.has('syn_plasma_cryo');
       const hasSolarLance = synIds.has('syn_plasma_laser');
@@ -1298,8 +1324,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         for (const e of enemies) {
           e.shieldLinked = false;
         }
-        const armoredHens = enemies.filter((e) => e.kind === 'ARMORED_HEN' && !e.isBoss);
-        for (const hen of armoredHens) {
+        for (let hi = 0; hi < enemies.length; hi++) {
+          const hen = enemies[hi];
+          if (hen.kind !== 'ARMORED_HEN' || hen.isBoss) continue;
           let linksFromThisHen = 0;
           for (const ally of enemies) {
             if (ally.id === hen.id || ally.isBoss || ally.kind === 'ARMORED_HEN') continue;
@@ -1666,10 +1693,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           const p = projectiles[i];
 
           if (!p.isEnemy && p.trail) {
-            p.trail.push({ x: p.x, y: p.y });
             const maxTrail = p.element === 'LASER' ? 9 : 7;
-            if (p.trail.length > maxTrail) {
-              p.trail.shift();
+            if (p.trail.length < maxTrail) {
+              p.trail.push({ x: p.x, y: p.y });
+            } else {
+              // Reuse oldest point object to avoid per-frame GC allocation
+              const recycled = p.trail.shift()!;
+              recycled.x = p.x;
+              recycled.y = p.y;
+              p.trail.push(recycled);
             }
           }
 
@@ -2056,21 +2088,33 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             pt.rotation += pt.vRot * dt;
           }
           pt.alpha -= pt.decay * dt;
-          if (pt.alpha <= 0) particles.splice(i, 1);
+          if (pt.alpha <= 0) {
+            particles[i] = particles[particles.length - 1];
+            particles.pop();
+          }
         }
         for (let i = arcs.length - 1; i >= 0; i--) {
           arcs[i].alpha -= dt * 5;
-          if (arcs[i].alpha <= 0) arcs.splice(i, 1);
+          if (arcs[i].alpha <= 0) {
+            arcs[i] = arcs[arcs.length - 1];
+            arcs.pop();
+          }
         }
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
           sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 8.5);
           sw.alpha -= dt * 2.1;
-          if (sw.alpha <= 0) shockwaves.splice(i, 1);
+          if (sw.alpha <= 0) {
+            shockwaves[i] = shockwaves[shockwaves.length - 1];
+            shockwaves.pop();
+          }
         }
         for (let i = muzzleFlashes.length - 1; i >= 0; i--) {
           muzzleFlashes[i].alpha -= dt * 11;
-          if (muzzleFlashes[i].alpha <= 0) muzzleFlashes.splice(i, 1);
+          if (muzzleFlashes[i].alpha <= 0) {
+            muzzleFlashes[i] = muzzleFlashes[muzzleFlashes.length - 1];
+            muzzleFlashes.pop();
+          }
         }
 
         if (enemies.length === 0 && !waveCompleted) {
@@ -2087,24 +2131,48 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         }
 
         hudSyncAccumulator += dt;
-        if (hudSyncAccumulator >= 0.08) {
+        if (hudSyncAccumulator >= 0.12) {
           hudSyncAccumulator = 0;
           const comboMult = Math.min(3.5, 1 + Math.floor(ship.comboCount / 3) * 0.25);
-          setHudState({
-            hp: Math.round(ship.hp),
-            maxHp: curMetrics.maxHp,
-            shield: Math.round(ship.shield),
-            maxShield: curMetrics.maxShield,
-            heat: Math.round(ship.heat),
-            overheated: ship.overheated,
-            overdriveEnergy: Math.round(ship.overdriveEnergy),
-            overdriveActive: ship.overdriveTimer > 0,
-            tractorActive: isTractorActive,
-            comboCount: ship.comboCount,
-            comboMultiplier: comboMult,
-            waveTitle: currentBannerText,
-            enemiesRemaining: enemies.length,
-            recentBanner: bannerTimer > 0 ? currentBannerText : '',
+          const nextHp = Math.round(ship.hp);
+          const nextShield = Math.round(ship.shield);
+          const nextHeat = Math.round(ship.heat);
+          const nextOd = Math.round(ship.overdriveEnergy);
+          const nextOdActive = ship.overdriveTimer > 0;
+          const nextBanner = bannerTimer > 0 ? currentBannerText : '';
+          setHudState((prev) => {
+            if (
+              prev.hp === nextHp &&
+              prev.maxHp === curMetrics.maxHp &&
+              prev.shield === nextShield &&
+              prev.maxShield === curMetrics.maxShield &&
+              prev.heat === nextHeat &&
+              prev.overheated === ship.overheated &&
+              prev.overdriveEnergy === nextOd &&
+              prev.overdriveActive === nextOdActive &&
+              prev.tractorActive === isTractorActive &&
+              prev.comboCount === ship.comboCount &&
+              prev.enemiesRemaining === enemies.length &&
+              prev.recentBanner === nextBanner
+            ) {
+              return prev;
+            }
+            return {
+              hp: nextHp,
+              maxHp: curMetrics.maxHp,
+              shield: nextShield,
+              maxShield: curMetrics.maxShield,
+              heat: nextHeat,
+              overheated: ship.overheated,
+              overdriveEnergy: nextOd,
+              overdriveActive: nextOdActive,
+              tractorActive: isTractorActive,
+              comboCount: ship.comboCount,
+              comboMultiplier: comboMult,
+              waveTitle: currentBannerText,
+              enemiesRemaining: enemies.length,
+              recentBanner: nextBanner,
+            };
           });
         }
       }
@@ -2116,52 +2184,52 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
       }
 
-      ctx.fillStyle = '#090D16';
-      ctx.fillRect(0, 0, W, H);
+      // Single blit of pre-rendered static background + vertical tactical grid
+      ctx.drawImage(bgCanvas, 0, 0);
 
-      ctx.strokeStyle = 'rgba(30, 41, 59, 0.35)';
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 90) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, H);
-        ctx.stroke();
-      }
-
-      for (const s of stars) {
-        if (!propsRef.current.isPaused) {
+      // Fast starfield rendering using fillRect (identical visual at 0.6-2.4px)
+      const isPausedNow = propsRef.current.isPaused;
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        if (!isPausedNow) {
           s.y += s.speed * dt;
           if (s.y > H) {
             s.y = 0;
             s.x = Math.random() * W;
           }
         }
-        ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = '#E2E8F0';
+        const d = s.size * 2;
+        ctx.fillRect(s.x - s.size, s.y - s.size, d, d);
       }
+      ctx.globalAlpha = 1;
 
-      // 1. Render Tactical Cryo Frost Hazard Zones on the battlefield floor
-      for (const cz of cryoZones) {
-        const fade = Math.min(1, (cz.maxLife - cz.life) / 0.8);
+      // 1. Render Tactical Cryo Frost Hazard Zones on the battlefield floor (cached glow sprite)
+      if (cryoZones.length > 0) {
         ctx.save();
-        ctx.globalAlpha = fade * 0.55;
-        const czGrad = ctx.createRadialGradient(cz.x, cz.y, 6, cz.x, cz.y, cz.radius);
-        czGrad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
-        czGrad.addColorStop(0.7, 'rgba(14, 165, 233, 0.18)');
-        czGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
-        ctx.fillStyle = czGrad;
-        ctx.beginPath();
-        ctx.arc(cz.x, cz.y, cz.radius, 0, Math.PI * 2);
-        ctx.fill();
-
         ctx.strokeStyle = '#38BDF8';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 6]);
-        ctx.beginPath();
-        ctx.arc(cz.x, cz.y, cz.radius * 0.9, 0, Math.PI * 2);
-        ctx.stroke();
+        for (let i = 0; i < cryoZones.length; i++) {
+          const cz = cryoZones[i];
+          const fade = Math.min(1, (cz.maxLife - cz.life) / 0.8);
+          ctx.globalAlpha = fade * 0.55;
+          drawGlowCircle(
+            ctx,
+            cz.x,
+            cz.y,
+            cz.radius,
+            'rgba(56, 189, 248, 0.42)',
+            'rgba(14, 165, 233, 0.18)',
+            'rgba(14, 165, 233, 0)',
+            0.7
+          );
+          ctx.beginPath();
+          ctx.arc(cz.x, cz.y, cz.radius * 0.9, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
         ctx.restore();
       }
 
@@ -2334,15 +2402,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.fillStyle = '#0F172A';
         ctx.fillRect(bx, by + 4, barW, barH);
 
-        const hpGrad = ctx.createLinearGradient(bx, 0, bx + barW, 0);
-        if (isEmperor) {
-          hpGrad.addColorStop(0, '#059669');
-          hpGrad.addColorStop(1, isEnraged ? '#FACC15' : '#34D399');
-        } else {
-          hpGrad.addColorStop(0, '#DC2626');
-          hpGrad.addColorStop(1, isEnraged ? '#FACC15' : '#F97316');
-        }
-        ctx.fillStyle = hpGrad;
+        ctx.fillStyle = getBossHpGradient(ctx, bx, barW, isEmperor, isEnraged);
         ctx.fillRect(bx + 1, by + 5, (barW - 2) * hpRatio, barH - 2);
 
         // 50% Enrage Phase Threshold Marker
@@ -2364,6 +2424,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     return () => {
       cancelAnimationFrame(animId);
+      window.removeEventListener('resize', refreshCanvasRect);
+      window.removeEventListener('orientationchange', refreshCanvasRect);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       canvas.removeEventListener('mousemove', handleMouseMove);
@@ -2433,7 +2495,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               </div>
               <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
                 <div
-                  className="bg-emerald-500 h-full transition-all duration-150"
+                  className="bg-emerald-500 h-full transition-[width] duration-150"
                   style={{
                     width: `${Math.min(100, Math.max(0, (hudState.hp / Math.max(1, hudState.maxHp)) * 100))}%`,
                   }}
@@ -2451,7 +2513,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               </div>
               <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
                 <div
-                  className="bg-sky-400 h-full transition-all duration-150"
+                  className="bg-sky-400 h-full transition-[width] duration-150"
                   style={{
                     width: `${Math.min(100, Math.max(0, (hudState.shield / Math.max(1, hudState.maxShield)) * 100))}%`,
                   }}
@@ -2493,7 +2555,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 style={{ left: '75%', width: '23%' }}
               />
               <div
-                className={`h-full transition-all duration-75 ${
+                className={`h-full transition-[width] duration-75 ${
                   hudState.overheated
                     ? 'bg-red-500'
                     : inGoldenZone
@@ -2519,7 +2581,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           >
             {/* Live Background Charge Fill Bar */}
             <div
-              className={`absolute inset-y-0 left-0 transition-all duration-150 ${
+              className={`absolute inset-y-0 left-0 transition-[width] duration-150 ${
                 hudState.overdriveActive
                   ? 'bg-amber-500/45'
                   : canOverdrive
@@ -2688,10 +2750,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             onMouseDown={() => setTractorHold(true)}
             onMouseUp={() => setTractorHold(false)}
             onMouseLeave={() => setTractorHold(false)}
-            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none touch-none ${
+            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 select-none touch-none ${
               tractorHold || hudState.tractorActive
-                ? 'bg-sky-500/35 border-sky-300 text-sky-100'
-                : 'bg-slate-950/75 border-slate-700/80 text-slate-200'
+                ? 'bg-sky-900/90 border-sky-300 text-sky-100'
+                : 'bg-slate-950/88 border-slate-700/80 text-slate-200'
             }`}
           >
             <Magnet className="w-3.5 h-3.5" />
@@ -2704,10 +2766,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               setAutoFire((v) => !v);
               void hapticLight();
             }}
-            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
+            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 select-none ${
               autoFire
-                ? 'bg-emerald-500/35 border-emerald-400 text-emerald-100'
-                : 'bg-slate-950/75 border-slate-700/80 text-slate-300'
+                ? 'bg-emerald-900/90 border-emerald-400 text-emerald-100'
+                : 'bg-slate-950/88 border-slate-700/80 text-slate-300'
             }`}
           >
             <Crosshair className="w-3.5 h-3.5" />
@@ -2720,12 +2782,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             type="button"
             onClick={() => triggerOverdriveRef.current()}
             disabled={!canOverdrive}
-            className={`px-3.5 py-1.5 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1.5 backdrop-blur-sm select-none ${
+            className={`px-3.5 py-1.5 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1.5 select-none ${
               hudState.overdriveActive
-                ? 'bg-amber-500/50 border-amber-200 text-white'
+                ? 'bg-amber-600/90 border-amber-200 text-white'
                 : canOverdrive
-                  ? 'bg-amber-500/35 border-amber-400 text-amber-200 animate-pulse'
-                  : 'bg-slate-950/75 border-slate-800 text-slate-500'
+                  ? 'bg-amber-900/90 border-amber-300 text-amber-200 ring-2 ring-amber-400/50'
+                  : 'bg-slate-950/88 border-slate-800 text-slate-500'
             }`}
           >
             <Zap className="w-3.5 h-3.5" />

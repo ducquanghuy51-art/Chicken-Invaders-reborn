@@ -3,11 +3,16 @@ import { ElementType } from '../game/types';
 class SoundEngine {
   private ctx: AudioContext | null = null;
   public muted: boolean = false;
+  private lastShootMs = 0;
+  private lastHitMs = 0;
+  private lastPickupMs = 0;
 
   private ensureContext(): AudioContext | null {
     if (this.muted) return null;
     if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
       }
@@ -18,7 +23,22 @@ class SoundEngine {
     return this.ctx;
   }
 
+  private autoDisconnect(osc: OscillatorNode, gain: GainNode) {
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore already-disconnected nodes
+      }
+    };
+  }
+
   public playShoot(element: ElementType, inGoldenZone = false) {
+    const t = performance.now();
+    if (t - this.lastShootMs < 60) return;
+    this.lastShootMs = t;
+
     const ctx = this.ensureContext();
     if (!ctx) return;
 
@@ -49,11 +69,16 @@ class SoundEngine {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    this.autoDisconnect(osc, gain);
     osc.start(now);
-    osc.stop(now + 0.09);
+    osc.stop(now + 0.095);
   }
 
   public playChickenHit(isArmored = false) {
+    const t = performance.now();
+    if (t - this.lastHitMs < 50) return;
+    this.lastHitMs = t;
+
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -69,8 +94,9 @@ class SoundEngine {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    this.autoDisconnect(osc, gain);
     osc.start(now);
-    osc.stop(now + 0.05);
+    osc.stop(now + 0.055);
   }
 
   public playChickenDefeat(isBoss = false) {
@@ -78,7 +104,6 @@ class SoundEngine {
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Cluck pitch bend + explosion thud
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -90,8 +115,9 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      this.autoDisconnect(osc, gain);
       osc.start(now);
-      osc.stop(now + 0.55);
+      osc.stop(now + 0.56);
     } else {
       osc.frequency.setValueAtTime(420, now);
       osc.frequency.setValueAtTime(560, now + 0.03);
@@ -100,12 +126,17 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      this.autoDisconnect(osc, gain);
       osc.start(now);
-      osc.stop(now + 0.14);
+      osc.stop(now + 0.145);
     }
   }
 
   public playSalvagePickup(isPart = true) {
+    const t = performance.now();
+    if (!isPart && t - this.lastPickupMs < 40) return;
+    this.lastPickupMs = t;
+
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -122,8 +153,9 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      this.autoDisconnect(osc, gain);
       osc.start(now);
-      osc.stop(now + 0.28);
+      osc.stop(now + 0.29);
     } else {
       osc.frequency.setValueAtTime(440, now);
       osc.frequency.exponentialRampToValueAtTime(660, now + 0.09);
@@ -131,8 +163,9 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      this.autoDisconnect(osc, gain);
       osc.start(now);
-      osc.stop(now + 0.1);
+      osc.stop(now + 0.105);
     }
   }
 
@@ -160,11 +193,20 @@ class SoundEngine {
     osc1.connect(gain);
     osc2.connect(gain);
     gain.connect(ctx.destination);
+    osc1.onended = () => {
+      try {
+        osc1.disconnect();
+        osc2.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore already-disconnected nodes
+      }
+    };
 
     osc1.start(now);
     osc2.start(now);
-    osc1.stop(now + 0.45);
-    osc2.stop(now + 0.45);
+    osc1.stop(now + 0.46);
+    osc2.stop(now + 0.46);
   }
 
   public playPlayerDamage() {
@@ -183,8 +225,9 @@ class SoundEngine {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    this.autoDisconnect(osc, gain);
     osc.start(now);
-    osc.stop(now + 0.22);
+    osc.stop(now + 0.23);
   }
 }
 

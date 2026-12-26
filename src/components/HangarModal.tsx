@@ -79,28 +79,28 @@ const SLOT_GANTRY_META: Record<
   primaryWeapon: {
     code: 'HARDPOINT 01 // NOSE ARRAY',
     indexBadge: '1',
-    shortTitle: 'Pháo Mũi Chính',
+    shortTitle: 'Pháo chính',
     blueprintHint: 'Cụm nòng bắn chính gắn trực tiếp trước mũi chiến cơ',
     connectorSide: 'LEFT',
   },
   leftWingModule: {
     code: 'HARDPOINT 02 // PORT WING',
     indexBadge: '2',
-    shortTitle: 'Mô-đun Cánh Trái',
+    shortTitle: 'Cánh trái',
     blueprintHint: 'Giá treo vũ khí phụ trợ & nguyên tố bên cánh trái',
     connectorSide: 'LEFT',
   },
   rightWingModule: {
     code: 'HARDPOINT 03 // STARBOARD WING',
     indexBadge: '3',
-    shortTitle: 'Mô-đun Cánh Phải',
+    shortTitle: 'Cánh phải',
     blueprintHint: 'Giá treo vũ khí phụ trợ & nguyên tố bên cánh phải',
     connectorSide: 'RIGHT',
   },
   reactorCore: {
     code: 'HARDPOINT 04 // REACTOR & DRONE',
     indexBadge: '4',
-    shortTitle: 'Lõi Phản Ứng & Drone',
+    shortTitle: 'Lõi tàu',
     blueprintHint: 'Lõi năng lượng trung tâm & Drone hộ vệ bay quanh tàu',
     connectorSide: 'RIGHT',
   },
@@ -266,7 +266,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
           setFocusedSlot(slot);
           setSelectedSlotFilter(slot);
         }}
-        className={`relative rounded-xl border p-3.5 transition-all cursor-pointer flex flex-col justify-between ${
+        className={`slot-card relative rounded-xl border p-3 transition-all cursor-pointer flex flex-col justify-between ${
           isFocused
             ? 'border-cyan-400 bg-slate-900/95 shadow-[0_0_25px_rgba(34,211,238,0.18)] ring-1 ring-cyan-400/50'
             : part
@@ -292,45 +292,27 @@ export const HangarModal: React.FC<HangarModalProps> = ({
         </div>
 
         <div>
-          {/* Top Hardpoint Header */}
-          <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-800/90">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className={`w-6 h-6 rounded-md text-xs font-black font-mono flex items-center justify-center shrink-0 border transition-colors ${
-                  isFocused
-                    ? 'bg-cyan-500 text-slate-950 border-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.5)]'
-                    : part
-                    ? 'bg-slate-800 text-cyan-300 border-cyan-500/40'
-                    : 'bg-slate-900 text-slate-400 border-slate-700'
-                }`}
-              >
-                #{gantryMeta.indexBadge}
-              </span>
-              <div className="min-w-0">
-                <div className="text-xs font-mono uppercase tracking-wider text-slate-400 truncate">
-                  {gantryMeta.code}
-                </div>
-                <div className="text-xs font-black uppercase tracking-wider text-white truncate">
-                  {gantryMeta.shortTitle}
-                </div>
-              </div>
-            </div>
-
+          {/* Slot selector */}
+          <div className="slot-heading">
+            <button
+              data-ui-button="standard"
+              type="button"
+              className="slot-select"
+              aria-pressed={isFocused}
+              onClick={() => {
+                setFocusedSlot(slot);
+                setSelectedSlotFilter(slot);
+              }}
+            >
+              <span className="slot-index">#{gantryMeta.indexBadge}</span>
+              <span>{gantryMeta.shortTitle}</span>
+            </button>
             {part && elemMeta ? (
-              <span
-                className="text-xs font-mono font-bold px-2 py-0.5 rounded border uppercase shrink-0"
-                style={{
-                  color: elemMeta.color,
-                  borderColor: `${elemMeta.color}55`,
-                  backgroundColor: `${elemMeta.color}18`,
-                }}
-              >
+              <span className="slot-badge" style={{ color: elemMeta.color }}>
                 {elemIcon} {elemMeta.name}
               </span>
             ) : (
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 shrink-0">
-                ĐÃ THÁO TRỐNG
-              </span>
+              <span className="slot-badge">Trống</span>
             )}
           </div>
 
@@ -491,8 +473,8 @@ export const HangarModal: React.FC<HangarModalProps> = ({
     <div data-dialog-overlay="" className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-1.5 sm:p-4 overflow-y-auto">
       <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="hangar-title" className="w-full max-w-[1440px] bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[96vh]">
         {/* Top Command Bar */}
-        <div className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="hangar-topbar px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 shrink-0">
+          <div className="hangar-header-info flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
               <Wrench className="w-5 h-5" />
             </div>
@@ -502,18 +484,18 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   Xưởng trang bị
                 </h2>
                 <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
-                  WAVE {wave} {isBetweenWaves ? '· TRẠM DỪNG TIẾP TẾ' : '· ĐANG TẠM DỪNG'}
+                  Đợt {wave}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="hangar-intro text-xs text-slate-300 mt-0.5">
                 Chọn khung tàu và lắp linh kiện để xem thay đổi trực tiếp.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="hangar-header-actions flex items-center gap-3">
             {/* Scrap Wallet */}
-            <div className="px-4 py-2 rounded-xl bg-slate-900 border border-amber-500/40 flex items-center gap-2.5 shadow-inner">
+            <div className="hangar-wallet px-4 py-2 rounded-xl bg-slate-900 border border-amber-500/40 flex items-center gap-2.5 shadow-inner">
               <Cpu className="w-4 h-4 text-amber-400" />
               <div>
                 <div className="text-xs font-mono uppercase tracking-wider text-slate-300">
@@ -529,7 +511,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
             {/* Launch Button */}
             <button data-ui-button="standard"
               onClick={onCloseAndLaunch}
-              className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black tracking-wider uppercase text-sm flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
+              className="hangar-launch px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black tracking-wider uppercase text-sm flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{isBetweenWaves ? `Xuất Kích Wave ${wave}` : 'Tiếp Tục Chiến Đấu'}</span>
@@ -594,51 +576,6 @@ export const HangarModal: React.FC<HangarModalProps> = ({
               {/* CENTER FULL-VIEW STARFIGHTER DRYDOCK STAGE */}
               <div className="lg:col-span-6 flex flex-col justify-between order-1 lg:order-2">
                 <div className="relative rounded-2xl overflow-hidden border border-cyan-500/40 bg-slate-950 shadow-[0_0_45px_rgba(6,182,212,0.12)]">
-                  {/* Top HUD Overlay inside Drydock Canvas */}
-                  <div className="absolute top-11 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                    <div className="px-2.5 py-1 rounded-md bg-slate-950/85 border border-slate-800 backdrop-blur-sm">
-                      <div className="text-xs font-mono uppercase tracking-widest text-cyan-400 font-bold">
-                        {chassis.subtitle}
-                      </div>
-                      <div className="text-xs text-slate-300 font-medium">
-                        {chassis.passiveDesc}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {(
-                        Object.entries(SLOT_GANTRY_META) as [
-                          SlotType,
-                          (typeof SLOT_GANTRY_META)[SlotType],
-                        ][]
-                      ).map(([slotKey, meta]) => {
-                        const mounted = loadout[slotKey];
-                        const elem = mounted ? ELEMENT_META[mounted.element] : null;
-                        const icon = mounted ? ELEMENT_ICONS[mounted.element] : '';
-                        return (
-                          <div
-                            key={slotKey}
-                            className={`px-2 py-1 rounded text-xs font-mono font-bold border backdrop-blur-sm ${
-                              mounted
-                                ? 'bg-slate-950/90 text-white border-slate-700'
-                                : 'bg-slate-950/60 text-slate-500 border-slate-800 border-dashed'
-                            }`}
-                            style={
-                              mounted && elem
-                                ? {
-                                    borderColor: `${elem.color}66`,
-                                    color: elem.color,
-                                  }
-                                : undefined
-                            }
-                          >
-                            #{meta.indexBadge} {mounted ? `${icon} C${mounted.tier}` : 'TRỐNG'}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
                   {/* Interactive Full-View Drydock Ship Canvas */}
                   <ShipPreviewCanvas
                     chassis={chassis}
@@ -650,11 +587,11 @@ export const HangarModal: React.FC<HangarModalProps> = ({
                   />
 
                   {/* Bottom Callout Legend inside Drydock Stage */}
-                  <div className="px-3.5 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                  <div className="preview-caption px-3.5 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 text-cyan-300">
                       <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                       <span>
-                        Bấm <strong>Tháo</strong> hoặc <strong>Lắp / Đổi</strong> ở 4 khoang xung quanh để thấy bộ phận trên tàu cập nhật tức thì
+                        Chọn vị trí để thay đổi trang bị.
                       </span>
                     </div>
                     <div className="text-slate-400 tabular-nums">

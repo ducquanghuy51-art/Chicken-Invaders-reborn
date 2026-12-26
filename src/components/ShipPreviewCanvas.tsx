@@ -666,7 +666,7 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
             <span className="text-slate-600">|</span>
             <span className="group-hover:text-slate-200 transition-colors">
               {isDrydockGantry
-                ? 'GIÀN GIÁO LẮP RÁP TRỰC TIẾP · DI CHUỘT NGHIÊNG TÀU 3D'
+                ? 'Kéo để xoay tàu'
                 : 'Chạm kéo / di chuột để nghiêng tàu'}
             </span>
           </>
@@ -674,12 +674,12 @@ export const ShipPreviewCanvas: React.FC<ShipPreviewCanvasProps> = ({
       </div>
 
       {/* Interactive Simulation Controls */}
-      <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2">
+      <div className="preview-bottom absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2">
         <span className="text-xs font-mono text-slate-300 bg-slate-950/90 px-2 py-0.5 rounded-md border border-slate-800 truncate">
           {chassis.name}
         </span>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="preview-toolbar flex items-center gap-1 shrink-0">
           <button data-ui-button="preview"
             onClick={() => setTestFire((v) => !v)} aria-label="Bắn thử" aria-pressed={testFire}
             className={`px-2 py-1 rounded-md text-xs sm:text-xs font-semibold flex items-center gap-1 border transition-colors cursor-pointer ${

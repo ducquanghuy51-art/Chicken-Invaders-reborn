@@ -95,7 +95,7 @@ const EnemyHoloPreview: React.FC<{ kind: EnemyKind }> = ({ kind }) => {
   return (
     <canvas
       ref={canvasRef}
-      className="w-[130px] h-[110px] rounded-xl border border-slate-800 bg-[#070B12] shrink-0"
+      className="enemy-preview w-[130px] h-[110px] rounded-xl border border-slate-800 bg-[#070B12] shrink-0"
     />
   );
 };
@@ -126,7 +126,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
         </div>
 
         {/* Segmented Control */}
-        <div className="flex items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-xl w-full sm:w-fit max-w-full overflow-x-auto mt-3 sm:mt-5">
+        <div className="codex-tabs flex items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-xl w-full sm:w-fit max-w-full overflow-x-auto mt-3 sm:mt-5">
           <button data-ui-button="standard"
             onClick={() => setTab('ENEMIES')}
             aria-pressed={tab === 'ENEMIES'}
@@ -176,7 +176,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({ onClose }) => {
                 >
                   <EnemyHoloPreview kind={enemy.kind} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between text-xs text-slate-400">
+                    <div className="enemy-meta flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-slate-400">
                       <span>{enemy.role}</span>
                       <span className="font-mono text-amber-400 tabular-nums">
                         Rơi đồ: {Math.round(enemy.dropChance * 100)}%

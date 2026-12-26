@@ -2756,7 +2756,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
         {/* Wave Announcement Overlay */}
         {hudState.recentBanner && (
-          <div className="pointer-events-none absolute top-3 sm:top-6 lg:top-8 inset-x-0 flex justify-center px-2">
+          <div className="wave-banner pointer-events-none absolute top-3 sm:top-6 lg:top-8 inset-x-0 flex justify-center px-2">
             <div className="px-3.5 sm:px-5 lg:px-6 py-1 sm:py-2 lg:py-2.5 bg-slate-950/85 border border-slate-700 rounded-xl text-center">
               <div className="text-xs sm:text-sm lg:text-base font-bold font-display text-amber-400 tracking-wide">
                 {hudState.recentBanner}

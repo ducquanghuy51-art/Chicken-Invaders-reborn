@@ -290,3 +290,17 @@ p { line-height: 1.55; }
     pointer-events: none;
   }
 }
+
+@media (max-width: 480px) {
+  .hud-status > div:first-child > span { display: none; }
+  .hud-status > div:first-child > div {
+    white-space: nowrap;
+    gap: 4px;
+    font-size: 0.6875rem;
+  }
+}
+@media (orientation: portrait) and (max-width: 767px) {
+  .playfield-viewport .wave-banner {
+    top: max(0.5rem, calc(50% - 100cqw * 11 / 36 - 3.5rem));
+  }
+}

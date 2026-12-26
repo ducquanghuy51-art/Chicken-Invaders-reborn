@@ -63,6 +63,8 @@ Trong Android Studio chọn **Build → Generate Signed Bundle / APK**, chọn *
 
 Workflow [Build Android](.github/workflows/android-build.yml) chạy khi push lên `main` hoặc nhánh `feat/**`, khi mở PR vào `main`, hoặc khi chạy thủ công trong **Actions**. Workflow kiểm tra TypeScript, chạy test, build web và Android. Tải APK từ artifact **chicken-invaders-debug-apk**. Artifact **chicken-invaders-unsigned-aab** chứa AAB chưa ký để kiểm tra.
 
+Bản debug dùng ID `com.ducquanghuy.cluckarmada.debug` và tên **Chicken Invaders Reborn (Test)** để cài song song với bản phát hành. Bản release giữ ID `com.ducquanghuy.cluckarmada`.
+
 ## Cấu hình
 
 - `capacitor.config.ts` giữ app ID `com.ducquanghuy.cluckarmada`.

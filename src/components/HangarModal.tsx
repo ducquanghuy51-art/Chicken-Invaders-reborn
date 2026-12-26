@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpCircle,
@@ -8,14 +8,13 @@ import {
   Flame,
   Layers,
   Magnet,
-  MinusCircle,
   Play,
-  PlusCircle,
   Shield,
   Sparkles,
   Trash2,
   Wand2,
   Wrench,
+  X,
 } from 'lucide-react';
 import {
   computeSalvageScrapValue,
@@ -47,7 +46,8 @@ interface HangarModalProps {
   scrap: number;
   hullUpgrades: HullUpgrades;
   wave: number;
-  isBetweenWaves: boolean;
+  launchLabel: string;
+  onClose: () => void;
   onEquipPart: (part: SalvagePart) => void;
   onUnequipSlot: (slot: SlotType) => void;
   onUpgradeEquippedSlot: (slot: SlotType) => void;
@@ -114,7 +114,8 @@ export const HangarModal: React.FC<HangarModalProps> = ({
   scrap,
   hullUpgrades,
   wave,
-  isBetweenWaves,
+  launchLabel,
+  onClose,
   onEquipPart,
   onUnequipSlot,
   onUpgradeEquippedSlot,
@@ -123,6 +124,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
   onUpgradeHullStat,
   onCloseAndLaunch,
 }) => {
+  const inventorySectionRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<HangarTab>('LOADOUT_INVENTORY');
   const [selectedSlotFilter, setSelectedSlotFilter] = useState<SlotType | 'ALL'>('ALL');
   const [hoveredSlot, setHoveredSlot] = useState<SlotType | null>(null);
@@ -239,234 +241,24 @@ export const HangarModal: React.FC<HangarModalProps> = ({
 
   const activeHighlightedSlot = hoveredSlot || focusedSlot;
 
-  // Render an engineering hardpoint bay (Left or Right of the Central Ship)
-  const renderHardpointBayCard = (slot: SlotType) => {
-    const part = loadout[slot];
-    const gantryMeta = SLOT_GANTRY_META[slot];
-    const isFocused = activeHighlightedSlot === slot;
-    const isMaxTier = part ? part.tier >= 5 : false;
-    const upgradeCost = part ? part.tier * 45 : 0;
-    const canAffordUpgrade = part ? !isMaxTier && scrap >= upgradeCost : false;
+  const selectedSlot = focusedSlot ?? 'primaryWeapon';
+  const selectedPart = loadout[selectedSlot];
+  const selectedMeta = SLOT_GANTRY_META[selectedSlot];
+  const selectedRarity = selectedPart ? RARITY_META[selectedPart.rarity] : null;
+  const selectedCost = selectedPart ? selectedPart.tier * 45 : 0;
+  const selectedSpares = inventory.filter((part) => part.slot === selectedSlot).length;
 
-    // Compatible spare parts in inventory for this exact hardpoint
-    const compatibleSpares = inventory
-      .filter((p) => p.slot === slot)
-      .sort((a, b) => b.damageBonus + b.tier * 10 - (a.damageBonus + a.tier * 10));
+  const selectSlot = (slot: SlotType) => {
+    setFocusedSlot(slot);
+    setSelectedSlotFilter(slot);
+    setActiveTab('LOADOUT_INVENTORY');
+  };
 
-    const elemMeta = part ? ELEMENT_META[part.element] : null;
-    const elemIcon = part ? ELEMENT_ICONS[part.element] : '';
-    const rarityMeta = part ? RARITY_META[part.rarity] : null;
-
-    return (
-      <div
-        key={slot}
-        onMouseEnter={() => setHoveredSlot(slot)}
-        onMouseLeave={() => setHoveredSlot(null)}
-        onClick={() => {
-          setFocusedSlot(slot);
-          setSelectedSlotFilter(slot);
-        }}
-        className={`slot-card relative rounded-xl border p-3 transition-all cursor-pointer flex flex-col justify-between ${
-          isFocused
-            ? 'border-cyan-400 bg-slate-900/95 shadow-[0_0_25px_rgba(34,211,238,0.18)] ring-1 ring-cyan-400/50'
-            : part
-            ? 'border-slate-700/90 bg-slate-900/80 hover:border-slate-500'
-            : 'border-dashed border-slate-700 bg-slate-950/75 hover:border-cyan-500/50'
-        }`}
-      >
-        {/* Visual Gantry Connector Tab pointing toward the center ship */}
-        <div
-          className={`hidden lg:flex items-center gap-1 absolute top-6 ${
-            gantryMeta.connectorSide === 'LEFT' ? '-right-3.5' : '-left-3.5'
-          } z-20 pointer-events-none`}
-        >
-          <div
-            className={`w-3.5 h-1.5 rounded-full transition-colors ${
-              isFocused
-                ? 'bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]'
-                : part
-                ? 'bg-emerald-400/70'
-                : 'bg-slate-700'
-            }`}
-          />
-        </div>
-
-        <div>
-          {/* Slot selector */}
-          <div className="slot-heading">
-            <button
-              data-ui-button="standard"
-              type="button"
-              className="slot-select"
-              aria-pressed={isFocused}
-              onClick={() => {
-                setFocusedSlot(slot);
-                setSelectedSlotFilter(slot);
-              }}
-            >
-              <span className="slot-index">#{gantryMeta.indexBadge}</span>
-              <span>{gantryMeta.shortTitle}</span>
-            </button>
-            {part && elemMeta ? (
-              <span className="slot-badge" style={{ color: elemMeta.color }}>
-                {elemIcon} {elemMeta.name}
-              </span>
-            ) : (
-              <span className="slot-badge">Trống</span>
-            )}
-          </div>
-
-          {/* Mounted Module Body OR Empty Hardpoint State */}
-          {part && rarityMeta ? (
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div className="text-xs font-bold text-white leading-snug">
-                  {part.name}
-                </div>
-                <span
-                  className="text-xs font-mono font-black px-1.5 py-0.5 rounded shrink-0 tabular-nums"
-                  style={{
-                    color: rarityMeta.color,
-                    backgroundColor: `${rarityMeta.color}18`,
-                  }}
-                >
-                  {rarityMeta.label} · C{part.tier}
-                </span>
-              </div>
-
-              {/* Module Telemetry Pills */}
-              <div className="mt-2 grid grid-cols-3 gap-1 text-xs font-mono tabular-nums">
-                <div className="px-1.5 py-1 rounded bg-slate-950/90 border border-slate-800 text-emerald-300 font-bold text-center">
-                  +{part.damageBonus} DMG
-                </div>
-                <div className="px-1.5 py-1 rounded bg-slate-950/90 border border-slate-800 text-cyan-300 font-bold text-center">
-                  +{Math.round(part.fireRateBonus * 100)}% Tốc
-                </div>
-                <div className="px-1.5 py-1 rounded bg-slate-950/90 border border-slate-800 text-blue-300 font-bold text-center">
-                  +{part.shieldBonus} Khiên
-                </div>
-              </div>
-
-              <div className="mt-1.5 text-xs text-slate-300 leading-tight line-clamp-1">
-                {part.specialEffect || part.description}
-              </div>
-
-              {/* Action Controls: Upgrade vs Detach */}
-              <div className="mt-2.5 flex items-center gap-1.5">
-                <button data-ui-button="standard"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onUpgradeEquippedSlot(slot);
-                  }}
-                  disabled={!canAffordUpgrade}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-all tabular-nums ${
-                    canAffordUpgrade
-                      ? 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/50 cursor-pointer'
-                      : 'bg-slate-800/60 text-slate-500 border border-slate-800 cursor-not-allowed'
-                  }`}
-                >
-                  <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {isMaxTier ? 'Cấp Tối Đa (C5)' : `Nâng Cấp (${upgradeCost})`}
-                  </span>
-                </button>
-                <button data-ui-button="standard"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onUnequipSlot(slot);
-                  }}
-                  className="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-rose-950/50 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 flex items-center gap-1 transition-all cursor-pointer shrink-0"
-                  title="Tháo bộ phận này khỏi tàu (Cập nhật hình tàu ngay lập tức)"
-                >
-                  <MinusCircle className="w-3.5 h-3.5" />
-                  <span>Tháo</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="py-2.5 px-3 rounded-lg bg-slate-900/70 border border-slate-800/80 text-center">
-              <div className="text-xs font-bold text-amber-300">
-                Chưa Lắp Đặt Bộ Phận Này
-              </div>
-              <div className="text-xs text-slate-400 mt-0.5">
-                {gantryMeta.blueprintHint}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Inline Quick-Attach Spare Parts Drawer right inside each Hardpoint Bay */}
-        <div className="mt-3 pt-2.5 border-t border-slate-800/90">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
-              Phụ Tùng {gantryMeta.shortTitle} Trong Kho ({compatibleSpares.length})
-            </span>
-            {compatibleSpares.length > 0 && (
-              <span className="text-xs font-mono text-cyan-300 font-semibold">
-                Bấm để gắn lên tàu
-              </span>
-            )}
-          </div>
-
-          {compatibleSpares.length === 0 ? (
-            <div className="text-xs text-slate-500 italic py-1">
-              Không có phụ tùng {gantryMeta.shortTitle.toLowerCase()} dự phòng trong kho.
-            </div>
-          ) : (
-            <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1">
-              {compatibleSpares.slice(0, 3).map((spare) => {
-                const spareElem = ELEMENT_META[spare.element];
-                const spareIcon = ELEMENT_ICONS[spare.element];
-                const dmgDelta = spare.damageBonus - (part ? part.damageBonus : 0);
-                return (
-                  <div
-                    key={spare.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEquipPart(spare);
-                    }}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/90 hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer group"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="text-xs font-mono font-bold shrink-0"
-                          style={{ color: spareElem.color }}
-                        >
-                          {spareIcon} C{spare.tier}
-                        </span>
-                        <span className="text-xs font-bold text-white truncate">
-                          {spare.name}
-                        </span>
-                      </div>
-                      <div className="text-xs font-mono text-slate-400 tabular-nums">
-                        +{spare.damageBonus} DMG (
-                        <span
-                          className={
-                            dmgDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                          }
-                        >
-                          {dmgDelta >= 0 ? `+${dmgDelta}` : dmgDelta}
-                        </span>
-                        ) · +{Math.round(spare.fireRateBonus * 100)}% Tốc
-                      </div>
-                    </div>
-
-                    <button data-ui-button="standard"
-                      type="button"
-                      className="px-2 py-1 rounded bg-cyan-500/20 group-hover:bg-cyan-500 text-cyan-300 group-hover:text-slate-950 text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-all shrink-0"
-                    >
-                      <PlusCircle className="w-3 h-3" />
-                      <span>{part ? 'Đổi' : 'Lắp'}</span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-    );
+  const viewSlotInventory = () => {
+    selectSlot(selectedSlot);
+    requestAnimationFrame(() => {
+      inventorySectionRef.current?.scrollIntoView({ block: 'start' });
+    });
   };
 
   return (
@@ -514,185 +306,122 @@ export const HangarModal: React.FC<HangarModalProps> = ({
               className="hangar-launch px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black tracking-wider uppercase text-sm flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>{isBetweenWaves ? `Xuất Kích Wave ${wave}` : 'Tiếp Tục Chiến Đấu'}</span>
+              <span>{launchLabel}</span>
+            </button>
+            <button data-ui-button="standard" type="button" className="hangar-close"
+              onClick={onClose} aria-label="Đóng xưởng" title="Đóng xưởng">
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
         {/* Main Scrollable Engineering Workspace */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
-          {/* ===================================================================== */}
-          {/* SECTION 1: CENTRAL STARFIGHTER DRYDOCK GANTRY & SURROUNDING HARDPOINTS */}
-          {/* ===================================================================== */}
-          <div className="rounded-2xl bg-slate-950/90 border border-slate-800/90 p-4 shadow-inner">
-            {/* Top Drydock Blueprint Bar: Hull Selector + Live Synergy Status */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-800/90">
-              <div className="flex items-center gap-2">
-                <Crosshair className="w-4 h-4 text-cyan-400" />
-                <span className="text-xs font-black uppercase tracking-wider text-white">
-                  Bệ lắp ráp
-                </span>
-                <span className="hidden sm:inline-block text-xs font-mono text-slate-400">
-                  Chọn một vị trí để xem linh kiện.
-                </span>
+        <div className="hangar-body flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          <section className="hangar-overview" aria-label="Cấu hình tàu">
+            <div className="hangar-stage">
+              <div className="hull-picker" role="group" aria-label="Khung tàu">
+                <div className="section-label">Khung tàu</div>
+                <div className="hull-options">
+                  {HULL_CHASSIS_LIST.map((hull) => (
+                    <button data-ui-button="standard" type="button" key={hull.id}
+                      className="hull-option" aria-pressed={hull.id === chassis.id}
+                      onClick={() => onSelectChassis(hull)}>
+                      <span className="hull-dot" style={{ backgroundColor: hull.primaryColor }} />
+                      {hull.name}
+                    </button>
+                  ))}
+                </div>
               </div>
+              <ShipPreviewCanvas chassis={chassis} loadout={loadout} scale={1.85}
+                className="hangar-preview" heightClass="hangar-preview-canvas"
+                isDrydockGantry={true} highlightedSlot={activeHighlightedSlot} />
+              <div className="hangar-stats" aria-label="Thông số tàu">
+                <div><span>Sát thương</span><strong>{Math.round(metrics.totalDamage)}</strong></div>
+                <div><span>Tốc độ bắn</span><strong>{fireRatePerSec} <small>phát/s</small></strong></div>
+                <div><span>Giáp / khiên</span><strong>{metrics.maxHp} / {metrics.maxShield}</strong></div>
+                <div><span>Tản nhiệt / hút</span><strong>{Math.round(metrics.coolingRate)}/s · {metrics.tractorRadius}m</strong></div>
+              </div>
+              <div className="hangar-synergies">
+                <Flame className="w-4 h-4 shrink-0 text-amber-400" />
+                <span>Cộng hưởng</span>
+                {activeSynergies.length ? activeSynergies.map((syn) => (
+                  <span key={syn.id} className="synergy-tag" style={{ color: syn.accentHex }}
+                    title={syn.description}>{syn.name}</span>
+                )) : <small>Chưa kích hoạt</small>}
+              </div>
+            </div>
 
-              {/* Instant Hull Chassis Switcher */}
-              <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                <span className="text-xs font-mono uppercase tracking-wider text-slate-400 px-2">
-                  Khung Tàu:
-                </span>
-                {HULL_CHASSIS_LIST.map((c) => {
-                  const isSelected = c.id === chassis.id;
+            <div className="hangar-config">
+              <div className="config-heading">
+                <h3>Vị trí trang bị</h3>
+                <span>{Object.values(loadout).filter(Boolean).length}/4 đã lắp</span>
+              </div>
+              <div className="slot-grid" role="group" aria-label="Chọn vị trí trang bị">
+                {slots.map((slot) => {
+                  const part = loadout[slot];
+                  const meta = SLOT_GANTRY_META[slot];
                   return (
-                    <button data-ui-button="standard"
-                      key={c.id}
-                      onClick={() => onSelectChassis(c)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                        isSelected
-                          ? 'bg-cyan-500 text-slate-950 font-black shadow-[0_0_12px_rgba(34,211,238,0.4)]'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                      }`}
-                    >
-                      <span
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: c.primaryColor }}
-                      />
-                      <span>{c.name}</span>
+                    <button data-ui-button="standard" type="button" key={slot} className="slot-choice"
+                      aria-pressed={selectedSlot === slot} onClick={() => selectSlot(slot)}>
+                      <span className="slot-index">#{meta.indexBadge}</span>
+                      <span className="slot-choice-copy">
+                        <strong>{meta.shortTitle}</strong>
+                        <small>{part ? part.name : 'Chưa lắp'}</small>
+                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
-
-            {/* 3-Column Surrounded Assembly Layout: [Left 2 Bays] - [Center Full-View Ship] - [Right 2 Bays] */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              {/* LEFT GANTRY COLUMN: [1] Primary Weapon + [2] Left Wing Module */}
-              <div className="lg:col-span-3 flex flex-col justify-between gap-3.5 order-2 lg:order-1">
-                {renderHardpointBayCard('primaryWeapon')}
-                {renderHardpointBayCard('leftWingModule')}
-              </div>
-
-              {/* CENTER FULL-VIEW STARFIGHTER DRYDOCK STAGE */}
-              <div className="lg:col-span-6 flex flex-col justify-between order-1 lg:order-2">
-                <div className="relative rounded-2xl overflow-hidden border border-cyan-500/40 bg-slate-950 shadow-[0_0_45px_rgba(6,182,212,0.12)]">
-                  {/* Interactive Full-View Drydock Ship Canvas */}
-                  <ShipPreviewCanvas
-                    chassis={chassis}
-                    loadout={loadout}
-                    scale={2.2}
-                    heightClass="h-[350px]"
-                    isDrydockGantry={true}
-                    highlightedSlot={activeHighlightedSlot}
-                  />
-
-                  {/* Bottom Callout Legend inside Drydock Stage */}
-                  <div className="preview-caption px-3.5 py-2 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 text-cyan-300">
-                      <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span>
-                        Chọn vị trí để thay đổi trang bị.
-                      </span>
-                    </div>
-                    <div className="text-slate-400 tabular-nums">
-                      Đã lắp:{' '}
-                      <strong className="text-white">
-                        {Object.values(loadout).filter(Boolean).length}/4
-                      </strong>{' '}
-                      cụm mô-đun
-                    </div>
+              <div className="module-detail">
+                <div className="module-detail-heading">
+                  <div>
+                    <div className="section-label">{selectedMeta.shortTitle}</div>
+                    <h3>{selectedPart ? selectedPart.name : 'Vị trí trống'}</h3>
                   </div>
-                </div>
-
-                {/* Live Combat Telemetry & Active Synergy Bar directly underneath the Central Ship */}
-                <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-xs font-mono uppercase text-slate-400">
-                      Tổng Sát Thương
-                    </div>
-                    <div className="text-base font-black font-mono text-emerald-400 tabular-nums mt-0.5">
-                      {Math.round(metrics.totalDamage)}{' '}
-                      <span className="text-xs font-normal text-slate-400">DMG</span>
-                    </div>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-xs font-mono uppercase text-slate-400">
-                      Tốc Độ Xả Đạn
-                    </div>
-                    <div className="text-base font-black font-mono text-cyan-400 tabular-nums mt-0.5">
-                      {fireRatePerSec}{' '}
-                      <span className="text-xs font-normal text-slate-400">phát/s</span>
-                    </div>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-xs font-mono uppercase text-slate-400">
-                      Giáp & Khiên Từ Trường
-                    </div>
-                    <div className="text-base font-black font-mono text-blue-400 tabular-nums mt-0.5">
-                      {metrics.maxHp} / {metrics.maxShield}
-                    </div>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                    <div className="text-xs font-mono uppercase text-slate-400">
-                      Tản Nhiệt & Hút Đồ
-                    </div>
-                    <div className="text-base font-black font-mono text-amber-400 tabular-nums mt-0.5">
-                      {Math.round(metrics.coolingRate)}/s · {metrics.tractorRadius}m
-                    </div>
-                  </div>
-                </div>
-
-                {/* Active Synergy Strip */}
-                <div className="mt-2.5 px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span className="text-xs font-black uppercase tracking-wider text-white">
-                      Cộng Hưởng Vũ Khí Đang Kích Hoạt ({activeSynergies.length}/6):
+                  {selectedPart && selectedRarity && (
+                    <span className="module-rarity" style={{ color: selectedRarity.color }}>
+                      {selectedRarity.label} · C{selectedPart.tier}
                     </span>
-                  </div>
-
-                  {activeSynergies.length === 0 ? (
-                    <span className="text-xs text-slate-400">
-                      Lắp đặt ít nhất 2 nguyên tố khác nhau lên tàu để mở khóa đạn Cộng Hưởng
-                    </span>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {activeSynergies.map((syn) => (
-                        <span
-                          key={syn.id}
-                          className="px-2.5 py-0.5 rounded-md text-xs font-bold border"
-                          style={{
-                            color: syn.accentHex,
-                            borderColor: `${syn.accentHex}66`,
-                            backgroundColor: `${syn.accentHex}18`,
-                          }}
-                          title={syn.description}
-                        >
-                          ★ {syn.name}
-                        </span>
-                      ))}
-                    </div>
                   )}
                 </div>
-              </div>
-
-              {/* RIGHT GANTRY COLUMN: [3] Right Wing Module + [4] Reactor Core & Drone */}
-              <div className="lg:col-span-3 flex flex-col justify-between gap-3.5 order-3">
-                {renderHardpointBayCard('rightWingModule')}
-                {renderHardpointBayCard('reactorCore')}
+                {selectedPart ? (
+                  <>
+                    <div className="module-stats">
+                      <span>+{selectedPart.damageBonus} sát thương</span>
+                      <span>+{Math.round(selectedPart.fireRateBonus * 100)}% tốc</span>
+                      <span>+{selectedPart.shieldBonus} khiên</span>
+                    </div>
+                    <p>{selectedPart.specialEffect || selectedPart.description}</p>
+                  </>
+                ) : (
+                  <p>{selectedMeta.blueprintHint}</p>
+                )}
+                <div className="module-actions">
+                  {selectedPart && (
+                    <>
+                      <button data-ui-button="standard" type="button" className="module-upgrade"
+                        disabled={selectedPart.tier >= 5 || scrap < selectedCost}
+                        onClick={() => onUpgradeEquippedSlot(selectedSlot)}>
+                        <ArrowUpCircle className="w-4 h-4" />
+                        {selectedPart.tier >= 5 ? 'Cấp tối đa' : `Nâng cấp · ${selectedCost}`}
+                      </button>
+                      <button data-ui-button="standard" type="button" className="module-remove"
+                        onClick={() => onUnequipSlot(selectedSlot)}>Tháo</button>
+                    </>
+                  )}
+                  <button data-ui-button="standard" type="button" className="module-browse"
+                    onClick={viewSlotInventory}>Xem linh kiện ({selectedSpares})</button>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* ===================================================================== */}
           {/* SECTION 2: BOTTOM 3-TAB ENGINEERING & LOGISTICS DOCK                  */}
           {/* ===================================================================== */}
-          <div className="rounded-2xl bg-slate-950/85 border border-slate-800 overflow-hidden">
+          <div ref={inventorySectionRef} className="hangar-inventory rounded-2xl bg-slate-950/85 border border-slate-800 overflow-hidden">
             {/* Engineering Sub-Navigation Tabs */}
-            <div className="px-4 py-3 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="hangar-tabs px-4 py-3 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button data-ui-button="standard"
                   onClick={() => setActiveTab('LOADOUT_INVENTORY')}

@@ -22,6 +22,7 @@ import { soundEngine } from './audio/soundEngine';
 import { hapticLight, hapticMedium } from './utils/haptics';
 import { CodexModal } from './components/CodexModal';
 import { GameCanvas } from './components/GameCanvas';
+import { WaveSummaryDialog } from './components/WaveSummaryDialog';
 import { HangarModal } from './components/HangarModal';
 import { ShipPreviewCanvas } from './components/ShipPreviewCanvas';
 import {
@@ -82,6 +83,17 @@ export default function App() {
   });
 
   const gameStateRef = useRef<GameState>(gameState);
+  const hangarReturnStateRef = useRef<GameState>('TITLE_MENU');
+  const openHangar = () => {
+    if (gameStateRef.current !== 'HANGAR_UPGRADE') {
+      hangarReturnStateRef.current = gameStateRef.current;
+    }
+    setGameState('HANGAR_UPGRADE');
+  };
+  const closeHangar = () => setGameState(hangarReturnStateRef.current);
+  const arenaActive = gameState === 'PLAYING' || gameState === 'PAUSED' ||
+    (gameState === 'HANGAR_UPGRADE' &&
+      (hangarReturnStateRef.current === 'PLAYING' || hangarReturnStateRef.current === 'PAUSED'));
   const showCodexRef = useRef<boolean>(showCodex);
   gameStateRef.current = gameState;
   showCodexRef.current = showCodex;
@@ -233,7 +245,7 @@ export default function App() {
         } else if (st === 'PAUSED') {
           setGameState('PLAYING');
         } else if (st === 'HANGAR_UPGRADE') {
-          setGameState('TITLE_MENU');
+          setGameState(hangarReturnStateRef.current);
         } else if (st === 'WAVE_SUMMARY' || st === 'GAME_OVER') {
           setGameState('TITLE_MENU');
         } else {
@@ -399,7 +411,7 @@ export default function App() {
   return (
     <div
       className={`bg-[#0A192F] text-slate-100 flex flex-col ${
-        gameState === 'TITLE_MENU' || gameState === 'PLAYING' || gameState === 'PAUSED'
+        gameState === 'TITLE_MENU' || arenaActive
           ? 'h-full overflow-hidden'
           : 'min-h-screen'
       }`}
@@ -407,7 +419,7 @@ export default function App() {
       {/* Main Content Area */}
       <main
         className={`flex-1 flex flex-col ${
-          gameState === 'TITLE_MENU' || gameState === 'PLAYING' || gameState === 'PAUSED'
+          gameState === 'TITLE_MENU' || arenaActive
             ? 'min-h-0 justify-stretch lg:justify-center'
             : 'justify-center'
         }`}
@@ -513,17 +525,13 @@ export default function App() {
                     void hapticLight();
                     handleContinueCampaign();
                   }}
-                  className="w-full py-3 sm:py-4 px-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-xl flex items-center justify-center gap-2.5 shadow-lg shadow-amber-500/20 cursor-pointer shrink-0 active:scale-[0.98] transition-transform"
+                  className="lobby-primary w-full rounded-xl cursor-pointer shrink-0"
                 >
-                  <Play className="w-5 h-5 fill-current shrink-0" />
-                  <div className="text-left leading-tight">
-                    <div className="text-sm sm:text-base tracking-wide">
-                      {wave > 1 ? 'TIẾP TỤC' : 'CHƠI NGAY'}
-                    </div>
-                    <div className="text-xs font-mono opacity-80">
-                      WAVE {wave}
-                    </div>
-                  </div>
+                  <span className="lobby-play-icon"><Play className="w-5 h-5 fill-current" /></span>
+                  <span className="lobby-play-copy">
+                    <strong>{wave > 1 ? 'Tiếp tục' : 'Chơi ngay'}</strong>
+                    <small>Đợt {wave}</small>
+                  </span>
                 </button>
 
                 {/* Secondary Action Row */}
@@ -531,7 +539,7 @@ export default function App() {
                   <button data-ui-button="standard"
                     onClick={() => {
                       void hapticLight();
-                      setGameState('HANGAR_UPGRADE');
+                      openHangar();
                     }}
                     className="py-2 sm:py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer whitespace-nowrap"
                   >
@@ -575,7 +583,7 @@ export default function App() {
                     return (
                       <button data-ui-button="standard"
                         key={slotKey}
-                        onClick={() => setGameState('HANGAR_UPGRADE')}
+                        onClick={() => openHangar()}
                         className="p-2 sm:p-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex flex-col justify-center cursor-pointer min-w-0"
                       >
                         <div className="flex items-center justify-between gap-1 text-xs text-slate-400">
@@ -617,7 +625,7 @@ export default function App() {
           </div>
         )}
 
-        {(gameState === 'PLAYING' || gameState === 'PAUSED') && (
+        {arenaActive && (
           <GameCanvas
             chassis={chassis}
             loadout={loadout}
@@ -625,7 +633,7 @@ export default function App() {
             wave={wave}
             score={score}
             scrap={scrap}
-            isPaused={gameState === 'PAUSED'}
+            isPaused={gameState !== 'PLAYING'}
             onUpdateLoadout={setLoadout}
             onAddInventoryPart={(part) => {
               setInventory((prev) => [part, ...prev]);
@@ -644,7 +652,7 @@ export default function App() {
             onTogglePause={() =>
               setGameState((st) => (st === 'PAUSED' ? 'PLAYING' : 'PAUSED'))
             }
-            onOpenHangar={() => setGameState('HANGAR_UPGRADE')}
+            onOpenHangar={() => openHangar()}
           />
         )}
       </main>
@@ -665,7 +673,7 @@ export default function App() {
                 Tiếp tục chiến đấu
               </button>
               <button data-ui-button="standard"
-                onClick={() => setGameState('HANGAR_UPGRADE')}
+                onClick={() => openHangar()}
                 className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl cursor-pointer"
               >
                 Mở xưởng trang bị
@@ -690,51 +698,14 @@ export default function App() {
 
       {/* Wave Summary Modal */}
       {gameState === 'WAVE_SUMMARY' && (
-        <div data-dialog-overlay="" className="fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="wave-title" className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-7 text-left space-y-5">
-            <div className="text-xs font-semibold text-emerald-400">
-              HOÀN THÀNH ĐỢT TẤN CÔNG
-            </div>
-            <h2 id="wave-title" className="text-2xl font-bold text-slate-100">
-              Hoàn thành đợt {wave - 1}
-            </h2>
-            <div className="grid grid-cols-3 gap-3 p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono tabular-nums">
-              <div>
-                <div className="text-xs text-slate-400">ĐIỂM SỐ</div>
-                <div className="text-base font-bold text-slate-100 mt-1">
-                  {score.toLocaleString()}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-400">MẢNH SCRAP</div>
-                <div className="text-base font-bold text-amber-400 mt-1">{scrap}</div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-400">KHO LINH KIỆN</div>
-                <div className="text-base font-bold text-sky-400 mt-1">
-                  {inventory.length} món
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <button data-ui-button="standard"
-                onClick={() => setGameState('HANGAR_UPGRADE')}
-                className="flex-1 py-3 px-4 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Wrench className="w-4 h-4" />
-                <span>Nâng cấp tại xưởng</span>
-              </button>
-              <button data-ui-button="standard"
-                onClick={() => setGameState('PLAYING')}
-                className="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Tiếp tục đợt {wave}</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <WaveSummaryDialog
+          wave={wave}
+          score={score}
+          scrap={scrap}
+          inventoryCount={inventory.length}
+          onOpenHangar={openHangar}
+          onContinue={() => setGameState('PLAYING')}
+        />
       )}
 
       {/* Game Over Modal */}
@@ -804,7 +775,12 @@ export default function App() {
           scrap={scrap}
           hullUpgrades={hullUpgrades}
           wave={wave}
-          isBetweenWaves={true}
+          launchLabel={hangarReturnStateRef.current === 'TITLE_MENU'
+            ? `Chơi đợt ${wave}`
+            : hangarReturnStateRef.current === 'WAVE_SUMMARY'
+              ? `Tiếp tục đợt ${wave}`
+              : 'Tiếp tục chiến đấu'}
+          onClose={closeHangar}
           onEquipPart={handleEquipPart}
           onUnequipSlot={handleUnequipSlot}
           onUpgradeEquippedSlot={handleUpgradeEquippedSlot}

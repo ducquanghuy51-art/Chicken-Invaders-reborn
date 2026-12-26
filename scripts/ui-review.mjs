@@ -44,11 +44,31 @@ try {
     const hangar = page.getByRole('dialog', { name: 'Xưởng trang bị' });
     await hangar.waitFor();
     await shot('hangar');
+    await hangar.getByRole('button', { name: /Cánh phải/ }).first().click();
+    await shot('hangar-slot');
+    await hangar.getByRole('button', { name: /^Xem linh kiện/ }).click();
+    await shot('hangar-inventory');
     await hangar.getByRole('button', { name: /^Hợp nhất/ }).click();
     await shot('hangar-fusion');
     await hangar.getByRole('button', { name: /^Cộng hưởng & khung tàu/ }).click();
     await shot('hangar-upgrades');
+    await hangar.getByRole('button', { name: 'Đóng xưởng' }).click();
+    await page.getByRole('button', { name: /CHƠI NGAY/i }).first().waitFor();
 
+    await page.goto('http://127.0.0.1:4173/?ui-review=wave', { waitUntil: 'networkidle' });
+    const result = page.getByRole('dialog', { name: 'Hoàn thành đợt 12' });
+    await result.waitFor();
+    const upgrade = result.getByRole('button', { name: 'Nâng cấp tàu tại xưởng' });
+    await upgrade.waitFor();
+    const labelLines = await upgrade.locator('span').evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects().length;
+    });
+    if (labelLines !== 1) throw new Error(size.name + ': wrapped result action');
+    await shot('wave-summary');
+
+    await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
     await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /CHƠI NGAY|TIẾP TỤC/i }).first().click();
     await page.getByRole('button', { name: 'Tạm dừng', exact: true }).waitFor();

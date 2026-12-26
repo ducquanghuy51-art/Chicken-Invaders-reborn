@@ -18,7 +18,7 @@ android {
     }
     buildTypes {
         debug {
-            applicationIdSuffix ".uipreview"
+            applicationId "com.ducquanghuy51.chickeninvadersreborn"
             versionNameSuffix "-debug"
         }
         release {

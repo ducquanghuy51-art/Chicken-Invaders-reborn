@@ -1,5 +1,6 @@
 import { ENEMY_PROFILES, type EnemyProfile } from './salvageData';
 import type { EnemyKind } from './types';
+import { paintBattlefield } from './battlefieldArt';
 
 // Bounded cache for pre-rendered radial glow sprites (eliminates per-frame createRadialGradient allocations)
 const MAX_SPRITES = 96;
@@ -52,7 +53,7 @@ export function drawGlowCircle(
   ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
 }
 
-// Cached static arena background (space fill + vertical tactical grid)
+// Cached scenic battlefield, painted only when the playfield size changes.
 let cachedBg: HTMLCanvasElement | null = null;
 let cachedBgW = 0;
 let cachedBgH = 0;
@@ -66,17 +67,7 @@ export function getBackgroundCanvas(w: number, h: number): HTMLCanvasElement {
   off.height = h;
   const octx = off.getContext('2d');
   if (octx) {
-    octx.fillStyle = '#090D16';
-    octx.fillRect(0, 0, w, h);
-
-    octx.strokeStyle = 'rgba(30, 41, 59, 0.35)';
-    octx.lineWidth = 1;
-    octx.beginPath();
-    for (let gx = 0; gx < w; gx += 90) {
-      octx.moveTo(gx, 0);
-      octx.lineTo(gx, h);
-    }
-    octx.stroke();
+    paintBattlefield(octx, w, h);
   }
   cachedBg = off;
   cachedBgW = w;

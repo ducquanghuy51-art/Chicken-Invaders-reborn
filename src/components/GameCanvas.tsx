@@ -22,6 +22,7 @@ import {
   drawProjectile,
 } from '../game/canvasRenderer';
 import { drawModularShip } from '../game/shipRenderer';
+import { drawTacticalProp } from '../game/tacticalPropArt';
 import {
   drawGlowCircle,
   getBackgroundCanvas,
@@ -2221,7 +2222,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
       }
 
-      // Single blit of pre-rendered static background + vertical tactical grid
+      // Single blit of the pre-rendered scenic battlefield
       ctx.drawImage(bgCanvas, 0, 0);
 
       // Fast starfield rendering using fillRect (identical visual at 0.6-2.4px)
@@ -2270,49 +2271,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.restore();
       }
 
-      // 2. Render Tactical Battlefield Objects (Plasma Barrels & Supply Beacons)
+      // 2. Render the cached armored reactor and supply housings.
       for (const tp of tacticalProps) {
-        ctx.save();
-        ctx.translate(tp.x, tp.y);
-        const isBarrel = tp.kind === 'PLASMA_BARREL';
-        const mainCol = isBarrel ? '#F97316' : '#38BDF8';
-
-        ctx.save();
-        ctx.rotate(tp.rot);
-        ctx.fillStyle = tp.hitFlash > 0 ? '#FFFFFF' : '#0F172A';
-        ctx.strokeStyle = mainCol;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = (Math.PI * 2 * k) / 6;
-          const rx = Math.cos(a) * tp.radius;
-          const ry = Math.sin(a) * tp.radius;
-          if (k === 0) ctx.moveTo(rx, ry);
-          else ctx.lineTo(rx, ry);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Glowing core inside prop
-        ctx.fillStyle = mainCol;
-        ctx.beginPath();
-        ctx.arc(0, 0, 8 + Math.sin(elapsedTotal * 8) * 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Mini label & HP bar above Tactical Prop
-        ctx.font = '700 9px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = mainCol;
-        ctx.fillText(isBarrel ? 'THÙNG NHIỆT HẠCH' : 'TRẠM TIẾP TẾ', 0, -tp.radius - 10);
-
-        const hpW = 36;
-        ctx.fillStyle = '#090D16';
-        ctx.fillRect(-hpW / 2, -tp.radius - 6, hpW, 4);
-        ctx.fillStyle = mainCol;
-        ctx.fillRect(-hpW / 2, -tp.radius - 6, hpW * Math.max(0, tp.hp / tp.maxHp), 4);
-        ctx.restore();
+        drawTacticalProp(ctx, tp.kind, tp.x, tp.y, tp.radius, tp.rot,
+          tp.hitFlash > 0, tp.hp / tp.maxHp, elapsedTotal);
       }
 
       // 3. Render ARMORED_HEN Tactical Shield Link Beams & Protected Ally Halos

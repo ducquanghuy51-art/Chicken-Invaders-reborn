@@ -21,6 +21,44 @@ function cloud(x: number, y: number): number {
     + noise(x * 4.3, y * 4.3 + 31) * 0.14 + noise(x * 8.7 + 9, y * 8.7) * 0.06;
 }
 
+function paintDistantMoon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = .64;
+  const halo = ctx.createRadialGradient(0, 0, r * .8, 0, 0, r * 1.4);
+  halo.addColorStop(0, 'rgba(91,173,215,.2)'); halo.addColorStop(1, 'rgba(91,173,215,0)');
+  ctx.fillStyle = halo; ctx.fillRect(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+  const rock = ctx.createRadialGradient(-r * .55, -r * .65, r * .05, r * .45, r * .5, r * 1.5);
+  rock.addColorStop(0, '#91a4b9'); rock.addColorStop(.35, '#53647f');
+  rock.addColorStop(.73, '#202b49'); rock.addColorStop(1, '#0a1429');
+  ctx.fillStyle = rock; ctx.fillRect(-r, -r, 2 * r, 2 * r);
+  for (let i = 0; i < 19; i++) {
+    const cx = (hash(i, 83) * 2 - 1) * r, cy = (hash(i, 91) * 2 - 1) * r;
+    const cr = r * (.04 + hash(i, 18) * .17);
+    ctx.fillStyle = 'rgba(10,20,40,.24)'; ctx.beginPath(); ctx.ellipse(cx, cy, cr, cr * .66, -.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(163,192,211,.2)'; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.ellipse(cx, cy + cr * .12, cr, cr * .66, -.3, .12, Math.PI * .9); ctx.stroke();
+  }
+  const shade = ctx.createLinearGradient(-r, -r, r, r);
+  shade.addColorStop(.25, 'rgba(4,9,24,0)'); shade.addColorStop(.8, 'rgba(4,9,24,.78)');
+  ctx.fillStyle = shade; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+}
+
+function paintDistantWreckage(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-.38); ctx.globalAlpha = .48;
+  for (let i = 0; i < 9; i++) {
+    const px = (hash(i, 120) - .5) * size * 2.8, py = (hash(i, 121) - .5) * size * 1.4;
+    const w = size * (.08 + hash(i, 122) * .23), h = w * .48;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(hash(i, 123) * 2);
+    ctx.fillStyle = '#17273a'; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w * .5, -h);
+    ctx.lineTo(w * .8, -h * .7); ctx.lineTo(w, h * .4); ctx.lineTo(-w * .4, h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#496176'; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w * .5, -h);
+    ctx.lineTo(w * .8, -h * .7); ctx.lineTo(w * .25, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#628398'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-w * .5, -h); ctx.lineTo(w * .8, -h * .7); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function paintPlanet(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -112,6 +150,8 @@ export function paintBattlefield(ctx: CanvasRenderingContext2D, w: number, h: nu
     }
   }
   paintPlanet(ctx, w * 0.91, h * 0.20, Math.min(w, h) * 0.155);
+  paintDistantMoon(ctx, w * .075, h * .48, Math.min(w, h) * .038);
+  paintDistantWreckage(ctx, w * .075, h * .78, Math.min(w, h) * .032);
 
   // Edge-only navigation markings leave the central combat lane clear.
   ctx.save(); ctx.strokeStyle = 'rgba(84, 153, 178, 0.16)'; ctx.lineWidth = 1;

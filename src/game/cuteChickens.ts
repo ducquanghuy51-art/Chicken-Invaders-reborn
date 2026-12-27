@@ -45,7 +45,12 @@ function createBody(kind: ChickKind, hit: boolean): HTMLCanvasElement | null {
   c.bezierCurveTo(-.99, -.5, -.62, -.99, 0, -.98); c.closePath();
   c.fillStyle = hit ? '#fff9e8' : gloss(c, 0, 0, 1.35, p.light, p.mid, p.shade); c.fill();
   c.strokeStyle = p.rim; c.lineWidth = .05; c.stroke();
-  c.save(); c.globalAlpha = .63; ellipse(c, 0, .49, .59, .4, '#fff4d9'); c.restore();
+  c.save(); c.globalAlpha = .76;
+  c.beginPath(); c.ellipse(0, .49, .59, .4, 0, 0, TAU);
+  c.fillStyle = gloss(c, 0, .43, .67, '#fff9e9', '#ffe9be', p.shade); c.fill(); c.restore();
+  // Cool reflected light on the lower silhouette separates the bird from space.
+  c.strokeStyle = 'rgba(255,238,194,.65)'; c.lineWidth = .04;
+  c.beginPath(); c.ellipse(0, .05, .94, .93, 0, .18, 1.14); c.stroke();
   c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = .055; c.beginPath(); c.arc(-.05, -.02, .86, Math.PI * 1.12, Math.PI * 1.49); c.stroke();
   if (kind === 'ARMORED_HEN') {
     // Rounded helmet and gold badge.
@@ -68,7 +73,8 @@ function createBody(kind: ChickKind, hit: boolean): HTMLCanvasElement | null {
     for (let n = 0; n < 3; n++) ellipse(c, s * (.56 + n * .075), .17 + (n % 2) * .045, .022, .022, '#fff1cd');
     // Large eyes with a dark iris, two catchlights and a soft lower rim.
     ellipse(c, s * .31, -.22, .255, .315, '#fffef5', p.rim, .045);
-    ellipse(c, s * .275, -.19, hit ? .095 : .159, hit ? .13 : .224, '#49394a');
+    c.beginPath(); c.ellipse(s * .275, -.19, hit ? .095 : .159, hit ? .13 : .224, 0, 0, TAU);
+    c.fillStyle = gloss(c, s * .275, -.22, .24, '#92714f', '#49394a', '#282439'); c.fill();
     ellipse(c, s * .27, -.16, hit ? .07 : .107, hit ? .095 : .163, '#242639');
     ellipse(c, s * .24 - .025, -.31, .065, .076, '#ffffff');
     ellipse(c, s * .34, -.09, .028, .035, '#fff6df');
@@ -79,6 +85,8 @@ function createBody(kind: ChickKind, hit: boolean): HTMLCanvasElement | null {
   c.beginPath(); c.moveTo(-.28, .09); c.quadraticCurveTo(0, -.06, .28, .09);
   c.quadraticCurveTo(.2, .29, 0, .36); c.quadraticCurveTo(-.2, .29, -.28, .09); c.closePath();
   c.fillStyle = gloss(c, 0, .1, .42, '#fff3ad', '#f7bf54', '#cf7b36'); c.fill(); c.strokeStyle = '#b87835'; c.lineWidth = .035; c.stroke();
+  c.strokeStyle = '#ad692e'; c.lineWidth = .03;
+  c.beginPath(); c.moveTo(-.19, .21); c.quadraticCurveTo(0, .27, .19, .21); c.stroke();
   if (kind === 'CRYO_LAYER') for (const s of [-1, 1]) {
     ellipse(c, s * .94, -.3, .22, .28, '#9fdcf4', '#4f9ec6', .045);
     ellipse(c, s * .95, -.3, .11, .16, '#dffaff');
@@ -113,8 +121,15 @@ function createWing(kind: ChickKind): HTMLCanvasElement | null {
   c.quadraticCurveTo(.91, .13, .64, .21); c.quadraticCurveTo(.64, .38, .37, .34);
   c.quadraticCurveTo(.1, .44, -.18, .18); c.closePath();
   c.fillStyle = gloss(c, .28, 0, .8, p.light, p.wing, p.shade); c.fill(); c.strokeStyle = p.rim; c.lineWidth = .045; c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = .045;
-  for (let i = 0; i < 2; i++) { c.beginPath(); c.moveTo(.11 + i * .22, .03 - i * .08); c.quadraticCurveTo(.31 + i * .2, .14 - i * .08, .48 + i * .2, .1 - i * .08); c.stroke(); }
+  // Overlapping feather lobes, each with a shaded vane and a fine lit shaft.
+  for (let i = 0; i < 3; i++) {
+    const x = .13 + i * .22, y = .06 - i * .065;
+    c.beginPath(); c.ellipse(x, y, .27, .15, -.3, 0, TAU);
+    c.fillStyle = gloss(c, x, y, .3, p.light, p.wing, p.shade); c.fill();
+    c.strokeStyle = 'rgba(111,74,48,.36)'; c.lineWidth = .027; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = .025;
+    c.beginPath(); c.moveTo(x - .13, y + .02); c.quadraticCurveTo(x, y - .07, x + .15, y - .06); c.stroke();
+  }
   wings.set(kind, canvas); return canvas;
 }
 
@@ -126,7 +141,7 @@ export function drawCuteChicken(ctx: CanvasRenderingContext2D, enemy: EnemyEntit
   const phase = time * (dive ? 19 : 11) + enemy.animPhase;
   const hit = enemy.hitFlash > 0;
   ctx.save(); ctx.translate(0, Math.cos(phase) * enemy.radius * .07);
-  ctx.scale(enemy.radius, enemy.radius);
+  ctx.scale(enemy.radius * 1.08, enemy.radius * 1.08);
   ctx.scale(hit ? 1.13 : 1 + Math.sin(phase) * .025, hit ? .88 : 1 - Math.sin(phase) * .025);
   if (enemy.slowTimer > 0) ctx.translate(Math.sin(time * 45) * .035, 0);
   for (const s of [-1, 1]) {

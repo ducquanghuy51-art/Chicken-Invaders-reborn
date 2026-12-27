@@ -147,6 +147,24 @@ export function buildBoss(kind: BossKind): BossModel {
       plate(mirror([[0, 8], [5, 4], [2, -6], [0, -9]], side), 0, 3, gold, stump);
     }
   }
+  // Layered wing emitters: recessed ceramic bore, machined collar and lit coils.
+  const emitterMetal = metal(emperor ? '#c69a50' : '#687c91', 0.3, 0.82);
+  const emitterLight = luminous(emperor ? '#38efb3' : '#ff653b', 2.2);
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? -1 : 1, wing = wings[i];
+    const mount = new THREE.Group(); mount.position.set(side * 16, -9, 7); wing.add(mount);
+    const collar = mesh(new THREE.CylinderGeometry(4.1, 4.8, 3.4, 12), emitterMetal, 0, 0, 0, mount);
+    collar.rotation.x = Math.PI / 2;
+    const bore = mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.8, 12), inset, 0, 0, 2, mount);
+    bore.rotation.x = Math.PI / 2;
+    ring(0, 0, 2.5, 3.55, 0.55, emitterMetal, mount, 12);
+    ring(0, 0, 2.6, 2.25, 0.45, emitterLight, mount, 12);
+    orb(0, 0, 2.7, 1.35, 1.35, 0.7, emitterLight, mount);
+    for (let n = 0; n < 4; n++) {
+      const a = n * Math.PI / 2 + Math.PI / 4;
+      bolt(Math.cos(a) * 4.2, Math.sin(a) * 4.2, 1.7, emitterMetal, mount);
+    }
+  }
   // Exposed cooling vanes open around the reactor in the second phase.
   const overload = new THREE.Group();
   overload.position.set(0, emperor ? -18 : -16, 19.5); group.add(overload);

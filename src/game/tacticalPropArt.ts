@@ -78,7 +78,7 @@ function housing(kind: TacticalPropKind): HTMLCanvasElement {
 
 export function drawTacticalProp(
   ctx: CanvasRenderingContext2D, kind: TacticalPropKind, x: number, y: number,
-  radius: number, rotation: number, hit: boolean, hpRatio: number, time: number
+  radius: number, rotation: number, hit: boolean, hpRatio: number, time: number, viewportWidth = 1080
 ) {
   const hot = kind === 'PLASMA_BARREL';
   const accent = hot ? '#ff9b4b' : '#54d8f5';
@@ -104,9 +104,10 @@ export function drawTacticalProp(
   ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const labelW = ctx.measureText(label).width + 12;
   const labelY = -radius - 17;
+  const labelX = Math.max(labelW / 2 + 5, Math.min(viewportWidth - labelW / 2 - 5, x)) - x;
   ctx.fillStyle = 'rgba(5, 13, 26, .91)';
-  ctx.beginPath(); ctx.roundRect(-labelW / 2, labelY - 7, labelW, 14, 4); ctx.fill();
-  ctx.fillStyle = accent; ctx.fillText(label, 0, labelY);
+  ctx.beginPath(); ctx.roundRect(labelX - labelW / 2, labelY - 7, labelW, 14, 4); ctx.fill();
+  ctx.fillStyle = accent; ctx.fillText(label, labelX, labelY);
   const barY = -radius - 7;
   ctx.fillStyle = '#0a1628'; ctx.fillRect(-19, barY, 38, 3);
   ctx.fillStyle = accent; ctx.fillRect(-19, barY, 38 * Math.max(0, Math.min(1, hpRatio)), 3);

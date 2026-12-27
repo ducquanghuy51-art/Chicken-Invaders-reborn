@@ -23,6 +23,7 @@ import {
 } from '../game/canvasRenderer';
 import { drawModularShip } from '../game/shipRenderer';
 import { drawTacticalProp } from '../game/tacticalPropArt';
+import { drawCombatImpacts, type CombatImpact, type ImpactKind } from '../game/combatVisuals';
 import {
   drawGlowCircle,
   getBackgroundCanvas,
@@ -262,6 +263,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const arcs: LightningArc[] = [];
     const shockwaves: ShockwaveRing[] = [];
     const muzzleFlashes: MuzzleFlash[] = [];
+    const impacts: CombatImpact[] = [];
+    const addImpact = (x: number, y: number, kind: ImpactKind, color: string, angle = 0) => {
+      if (impacts.length >= 24) impacts.shift();
+      impacts.push({ x, y, kind, color, angle, age: 0, life: kind === 'shield' ? .38 : .32, seed: Math.random() * 1000 });
+    };
 
     // Tactical Battlefield Objects (Explosive Plasma Barrels & Supply Beacons)
     interface TacticalProp {
@@ -677,8 +683,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
     };
 
-    const applyDamageToShip = (rawDamage: number, isCollision = false) => {
+    const applyDamageToShip = (rawDamage: number, isCollision = false, shot?: Projectile) => {
       if (ship.invulnerableTimer > 0) return;
+      const impactX = shot?.x ?? ship.x, impactY = shot?.y ?? ship.y;
+      const impactAngle = shot ? Math.atan2(shot.vy, shot.vx) : 0;
+      const shieldHit = ship.shield > 0;
+      addImpact(impactX, impactY, shieldHit ? 'shield' : shot?.kind === 'EGG' ? 'egg' : 'energy', shot?.color ?? '#ff785e', impactAngle);
+      if (shieldHit && shot?.kind === 'EGG') addImpact(impactX, impactY, 'egg', '#ffbf58', impactAngle);
       ship.shieldRegenDelay = 3.2;
       ship.comboCount = 0;
       ship.comboTimer = 0;
@@ -701,7 +712,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ship.hp = Math.max(0, ship.hp - dmg);
       }
       ship.invulnerableTimer = 0.75;
-      spawnParticles(ship.x, ship.y, '#EF4444', 18, isCollision ? 'VA CHẠM TRỰC DIỆN!' : undefined, true, 64);
+      spawnParticles(impactX, impactY, shieldHit ? '#76dcff' : '#ff785e', 10, isCollision ? 'Va chạm' : undefined, true, 48);
 
       if (ship.hp <= 0) {
         void hapticError();
@@ -1696,8 +1707,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                     chainCount: 0,
                     splitOnHit: false,
                     thermalShock: false,
-                    color: '#10B981',
-                    kind: 'LASER_EGG',
+                    color: isEmperor ? '#f4c45a' : '#fb6a35',
+                    kind: 'BOSS_LANCE',
                   });
                 }
               }
@@ -1799,7 +1810,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             const distToShip = Math.hypot(p.x - ship.x, p.y - ship.y);
             if (distToShip < p.radius + 22 && ship.invulnerableTimer <= 0) {
               projectiles.splice(i, 1);
-              applyDamageToShip(p.damage, false);
+              applyDamageToShip(p.damage, false, p);
               if (ship.hp <= 0) return;
             }
           } else {
@@ -1903,6 +1914,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                     e.leftWingHp = Math.max(0, (e.leftWingHp ?? 0) - p.damage);
                     e.hitFlash = 0.08;
                     removeProj = true;
+                    addImpact(p.x, p.y, 'armor', p.color, Math.atan2(p.vy, p.vx));
                     spawnParticles(p.x, p.y, p.color, 6);
                     if (e.leftWingHp === 0) {
                       screenShake = 0.38;
@@ -1932,6 +1944,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                     e.rightWingHp = Math.max(0, (e.rightWingHp ?? 0) - p.damage);
                     e.hitFlash = 0.08;
                     removeProj = true;
+                    addImpact(p.x, p.y, 'armor', p.color, Math.atan2(p.vy, p.vx));
                     spawnParticles(p.x, p.y, p.color, 6);
                     if (e.rightWingHp === 0) {
                       screenShake = 0.38;
@@ -2060,7 +2073,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 }
 
                 soundEngine.playChickenHit(e.armor > 0);
-                spawnParticles(p.x, p.y, p.color, 6, counterCallout, p.empowered, 28);
+                addImpact(p.x, p.y, e.isBoss || e.kind === 'ARMORED_HEN' ? 'armor' : 'feather', p.color, Math.atan2(p.vy, p.vx));
+                spawnParticles(p.x, p.y, p.color, 3, counterCallout, p.empowered, 24);
 
                 if (e.hp <= 0) {
                   handleEnemyDestroyed(e);
@@ -2126,6 +2140,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           }
         }
 
+        for (let i = impacts.length - 1; i >= 0; i--) {
+          impacts[i].age += dt;
+          if (impacts[i].age >= impacts[i].life) impacts.splice(i, 1);
+        }
         for (let i = particles.length - 1; i >= 0; i--) {
           const pt = particles[i];
           pt.x += pt.vx * dt;
@@ -2281,7 +2299,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       // 2. Render the cached armored reactor and supply housings.
       for (const tp of tacticalProps) {
         drawTacticalProp(ctx, tp.kind, tp.x, tp.y, tp.radius, tp.rot,
-          tp.hitFlash > 0, tp.hp / tp.maxHp, elapsedTotal);
+          tp.hitFlash > 0, tp.hp / tp.maxHp, elapsedTotal, W);
       }
 
       // 3. Render ARMORED_HEN Tactical Shield Link Beams & Protected Ally Halos
@@ -2361,6 +2379,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ship.bankAngle
       );
 
+      drawCombatImpacts(ctx, impacts);
       drawParticlesAndArcs(ctx, particles, arcs, shockwaves, muzzleFlashes);
 
       // Top-Center Boss Command Telemetry Bar when a Boss is active

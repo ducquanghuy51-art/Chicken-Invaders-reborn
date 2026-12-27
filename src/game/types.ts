@@ -149,7 +149,7 @@ export interface Projectile {
   empowered?: boolean;
   trail?: TrailPoint[];
   phase?: number;
-  kind?: 'EGG' | 'LASER_EGG' | 'FEATHER_MISSILE' | 'CRYO_GLOBE' | 'PLAYER_SHOT';
+  kind?: 'EGG' | 'LASER_EGG' | 'BOSS_LANCE' | 'FEATHER_MISSILE' | 'CRYO_GLOBE' | 'PLAYER_SHOT';
 }
 
 export type DropKind = 'SALVAGE_PART' | 'DRUMSTICK' | 'SCRAP_CORE' | 'OVERDRIVE_CELL';

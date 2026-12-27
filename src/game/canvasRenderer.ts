@@ -2,6 +2,7 @@ import { drawGlowCircle, getGlowSprite } from './renderCache';
 import { drawBossVisuals } from './bossVisuals';
 import { drawLootVisual } from './lootVisuals';
 import { drawCuteChicken } from './cuteChickens';
+import { drawEnemyShot } from './combatVisuals';
 import { ELEMENT_META, RARITY_META } from './salvageData';
 import {
   EnemyEntity,
@@ -2360,46 +2361,10 @@ export function drawProjectile(
     ctx.restore();
   }
 
-  ctx.translate(proj.x, proj.y);
-
   if (proj.isEnemy) {
-    if (proj.kind === 'LASER_EGG') {
-      ctx.globalCompositeOperation = 'lighter';
-      drawGlowCircle(ctx, 0, 0, 15, '#FFFFFF', '#10B981', 'rgba(16, 185, 129, 0)', 0.4);
-
-      ctx.fillStyle = '#A7F3D0';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 4.5, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (proj.kind === 'CRYO_GLOBE') {
-      ctx.rotate(time * 5);
-      drawGlowCircle(ctx, 0, 0, proj.radius * 2, '#E0F2FE', '#38BDF8', 'rgba(56, 189, 248, 0)', 0.5);
-
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-proj.radius, 0);
-      ctx.lineTo(proj.radius, 0);
-      ctx.moveTo(0, -proj.radius);
-      ctx.lineTo(0, proj.radius);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = '#FEF3C7';
-      ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 5.8, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = '#EF4444';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-5.2, 0);
-      ctx.lineTo(5.2, 0);
-      ctx.stroke();
-    }
+    drawEnemyShot(ctx, proj, time);
   } else {
+    ctx.translate(proj.x, proj.y);
     const angle = Math.atan2(proj.vy, proj.vx) + Math.PI / 2;
     ctx.rotate(angle);
     ctx.globalCompositeOperation = 'lighter';

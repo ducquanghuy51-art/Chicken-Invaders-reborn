@@ -16,11 +16,10 @@ type Studio = {
   camera: THREE.OrthographicCamera;
   models: Map<string, Model>;
   active: Model | null;
-  frame: string;
+  shipFrames: Map<string, HTMLCanvasElement>;
   bossModels: Map<BossKind, BossModel>;
   bossActive: THREE.Group | null;
-  bossCanvas: HTMLCanvasElement;
-  bossFrame: string;
+  bossFrames: Map<string, HTMLCanvasElement>;
 };
 let studio: Studio | null = null;
 let unavailable = false;
@@ -65,9 +64,7 @@ function createStudio(): Studio | null {
     const camera = new THREE.OrthographicCamera(-EXTENT, EXTENT, EXTENT, -EXTENT, 0.1, 500);
     camera.position.set(0, 0, 180);
     camera.lookAt(0, 0, 0);
-    const bossCanvas = document.createElement('canvas');
-    bossCanvas.width = SIZE; bossCanvas.height = SIZE;
-    return { renderer, scene, camera, models: new Map(), active: null, frame: '', bossModels: new Map(), bossActive: null, bossCanvas, bossFrame: '' };
+    return { renderer, scene, camera, models: new Map(), active: null, shipFrames: new Map(), bossModels: new Map(), bossActive: null, bossFrames: new Map() };
   } catch {
     unavailable = true;
     return null;
@@ -235,6 +232,14 @@ export function renderShipModel(chassis: HullChassis, loadout: ShipLoadout, time
   if (!studio || studio.renderer.getContext().isContextLost()) return null;
   try {
     const key = [chassis.id, chassis.primaryColor, ...Object.values(loadout).map(p => p ? `${p.element}:${p.tier}` : '-')].join('|');
+    const phaseIndex = Math.floor(time * 8) % 8;
+    const bankStep = Math.max(-4, Math.min(4, Math.round(bank / .07)));
+    const frame = `${key}:${phaseIndex}:${bankStep}:${overdrive}`;
+    const cached = studio.shipFrames.get(frame);
+    if (cached) {
+      studio.shipFrames.delete(frame); studio.shipFrames.set(frame, cached);
+      return cached;
+    }
     let model = studio.models.get(key);
     if (!model) {
       if (studio.models.size >= 6) {
@@ -248,55 +253,71 @@ export function renderShipModel(chassis: HullChassis, loadout: ShipLoadout, time
       model = buildModel(chassis, loadout);
       studio.models.set(key, model);
     }
-    const frame = `${key}:${Math.floor(time * 30)}:${Math.round(bank * 40)}:${overdrive}`;
-    if (studio.frame !== frame || studio.active !== model) {
-      if (studio.bossActive) {
-        studio.scene.remove(studio.bossActive);
-        studio.bossActive = null;
-      }
-      if (studio.active) studio.scene.remove(studio.active.group);
-      studio.scene.add(model.group);
-      studio.active = model;
-      const agility = chassis.id === 'VALKYRIE' ? 2.1 : chassis.id === 'TITAN' ? 0.9 : 1.6;
-      model.group.rotation.set(-0.22 + Math.sin(time * 1.6) * 0.025, bank * agility, bank * -0.2);
-      model.turbines.forEach(t => { t.rotation.z = time * (overdrive ? 18 : 8); });
-      model.core.rotation.z = time * (overdrive ? 5 : 2);
-      studio.renderer.render(studio.scene, studio.camera);
-      studio.frame = frame;
+    if (studio.bossActive) {
+      studio.scene.remove(studio.bossActive);
+      studio.bossActive = null;
     }
-    return studio.renderer.domElement;
+    if (studio.active) studio.scene.remove(studio.active.group);
+    studio.scene.add(model.group);
+    studio.active = model;
+    const agility = chassis.id === 'VALKYRIE' ? 2.1 : chassis.id === 'TITAN' ? 0.9 : 1.6;
+    const phase = phaseIndex / 8 * Math.PI * 2;
+    const poseBank = bankStep * .07;
+    model.group.rotation.set(-0.22 + Math.sin(phase) * 0.025, poseBank * agility, poseBank * -0.2);
+    model.turbines.forEach(t => { t.rotation.z = phase * (overdrive ? 3 : 1); });
+    model.core.rotation.z = phase * (overdrive ? 2 : 1);
+    studio.renderer.render(studio.scene, studio.camera);
+    const image = document.createElement('canvas'); image.width = SIZE; image.height = SIZE;
+    const ctx = image.getContext('2d'); if (!ctx) return null;
+    ctx.drawImage(studio.renderer.domElement, 0, 0);
+    if (studio.shipFrames.size >= 24) {
+      const oldest = studio.shipFrames.keys().next().value;
+      if (oldest !== undefined) studio.shipFrames.delete(oldest);
+    }
+    studio.shipFrames.set(frame, image);
+    return image;
   } catch {
     return null;
   }
 }
 
-/** Reuse the ship studio. Cache the boss image separately while the ship renders. */
+/** Cache a short animation loop to avoid rendering the full boss mesh every frame. */
 export function renderBossModel(kind: BossKind, time: number, leftAlive: boolean, rightAlive: boolean, enraged: boolean): HTMLCanvasElement | null {
   if (!studio) studio = createStudio();
   if (!studio || studio.renderer.getContext().isContextLost()) return null;
   try {
-    const frame = `${kind}:${Math.floor(time * 24)}:${leftAlive}:${rightAlive}:${enraged}`;
-    if (studio.bossFrame === frame) return studio.bossCanvas;
+    const frameIndex = Math.floor(time * 12) % 24;
+    const frame = `${kind}:${frameIndex}:${leftAlive}:${rightAlive}:${enraged}`;
+    const cached = studio.bossFrames.get(frame);
+    if (cached) {
+      studio.bossFrames.delete(frame); studio.bossFrames.set(frame, cached);
+      return cached;
+    }
     let model = studio.bossModels.get(kind);
     if (!model) { model = buildBoss(kind); studio.bossModels.set(kind, model); }
-    if (studio.active) { studio.scene.remove(studio.active.group); studio.active = null; studio.frame = ''; }
+    if (studio.active) { studio.scene.remove(studio.active.group); studio.active = null; }
     if (studio.bossActive) studio.scene.remove(studio.bossActive);
     studio.scene.add(model.group); studio.bossActive = model.group;
     model.wings[0].visible = leftAlive; model.wings[1].visible = rightAlive;
     model.stumps[0].visible = !leftAlive; model.stumps[1].visible = !rightAlive;
-    const flap = Math.sin(time * (enraged ? 12 : 7)) * 0.12;
+    const phase = frameIndex / 24 * Math.PI * 2;
+    const flap = Math.sin(phase * (enraged ? 4 : 2)) * 0.12;
     model.wings[0].rotation.y = -flap; model.wings[1].rotation.y = flap;
     model.wings[0].rotation.z = flap * 0.25; model.wings[1].rotation.z = -flap * 0.25;
-    model.rotor.rotation.z = time * (enraged ? 8 : 3);
+    model.rotor.rotation.z = phase * (enraged ? 3 : 1);
     model.overload.visible = enraged;
-    model.overload.rotation.z = -time * 0.7;
-    model.group.rotation.set(-0.12 + Math.sin(time * 1.8) * 0.035, Math.sin(time * 1.2) * 0.08, 0);
+    model.overload.rotation.z = -phase;
+    model.group.rotation.set(-0.12 + Math.sin(phase) * 0.035, Math.sin(phase) * 0.08, 0);
     studio.renderer.render(studio.scene, studio.camera);
-    const ctx = studio.bossCanvas.getContext('2d');
+    const image = document.createElement('canvas'); image.width = SIZE; image.height = SIZE;
+    const ctx = image.getContext('2d');
     if (!ctx) return null;
-    ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(studio.renderer.domElement, 0, 0);
-    studio.bossFrame = frame;
-    return studio.bossCanvas;
+    if (studio.bossFrames.size >= 32) {
+      const oldest = studio.bossFrames.keys().next().value;
+      if (oldest !== undefined) studio.bossFrames.delete(oldest);
+    }
+    studio.bossFrames.set(frame, image);
+    return image;
   } catch { return null; }
 }

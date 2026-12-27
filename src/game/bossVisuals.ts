@@ -61,12 +61,7 @@ export function drawBossVisuals(ctx: CanvasRenderingContext2D, enemy: EnemyEntit
     ctx.fillStyle = '#111b29'; ctx.fillRect(x - 15, r * 0.72, 30, 3);
     ctx.fillStyle = color; ctx.fillRect(x - 15, r * 0.72, 30 * Math.min(1, hp / max), 3);
   }
-  const width = r * 2.6, barY = -r * 1.65 - 14;
-  ctx.fillStyle = '#101927'; ctx.fillRect(-width / 2, barY, width, 8);
-  ctx.strokeStyle = enraged ? '#ffc85d' : '#637387'; ctx.lineWidth = 1;
-  ctx.strokeRect(-width / 2, barY, width, 8);
-  ctx.fillStyle = color; ctx.fillRect(-width / 2 + 1, barY + 1, (width - 2) * ratio, 6);
-  ctx.fillStyle = '#e8f3ff'; ctx.fillRect(-0.5, barY, 1, 8);
+  // The arena's fixed telemetry bar already shows core integrity.
   ctx.restore();
   return true;
 }

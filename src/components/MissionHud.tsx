@@ -1,4 +1,4 @@
-import { ArrowUpLeft, ArrowUpRight, Cpu, Crosshair, Flame, House, Pause, Radar, Shield, Wrench, Zap } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Cpu, Crosshair, Flame, House, Pause, Play, Radar, Volume2, VolumeX, Wrench, Zap } from 'lucide-react';
 import { ELEMENT_META, SLOT_LABELS } from '../game/salvageData';
 import type { ShipLoadout, SlotType } from '../game/types';
 import './missionHud.css';
@@ -10,6 +10,7 @@ type HudReadings = {
 };
 type Props = {
   wave: number; readings: HudReadings; loadout: ShipLoadout; canOverdrive: boolean;
+  isPaused: boolean; muted: boolean; onToggleMute: () => void;
   onOverdrive: () => void; onHome: () => void; onHangar: () => void; onPause: () => void;
 };
 const slots: { key: SlotType; icon: typeof Crosshair; label: string }[] = [
@@ -29,7 +30,7 @@ function Gauge({ label, value, max, tone }: { label: string; value: number; max:
   </div>;
 }
 
-export function MissionHud({ wave, readings: h, loadout, canOverdrive, onOverdrive, onHome, onHangar, onPause }: Props) {
+export function MissionHud({ wave, readings: h, loadout, canOverdrive, isPaused, muted, onToggleMute, onOverdrive, onHome, onHangar, onPause }: Props) {
   const golden = h.heat >= 75 && h.heat <= 98 && !h.overheated;
   const power = h.overdriveActive ? 100 : percent(h.overdriveEnergy, 100);
   return <header className="mission-hud" aria-label="Thông tin nhiệm vụ">
@@ -70,7 +71,13 @@ export function MissionHud({ wave, readings: h, loadout, canOverdrive, onOverdri
     <nav className="mission-actions" aria-label="Điều khiển nhiệm vụ">
       <button onClick={onHome} title="Về trang chính" aria-label="Về trang chính"><House size={19} /></button>
       <button onClick={onHangar} title="Mở xưởng (H)" aria-label="Mở xưởng"><Wrench size={18} /></button>
-      <button onClick={onPause} title="Tạm dừng (P)" aria-label="Tạm dừng"><Pause size={19} /></button>
+      <button onClick={onToggleMute} title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
+        {muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}
+      </button>
+      <button className={'mission-pause ' + (isPaused ? 'is-paused' : '')} onClick={onPause}
+        title={isPaused ? 'Tiếp tục (P)' : 'Tạm dừng (P)'} aria-label={isPaused ? 'Tiếp tục' : 'Tạm dừng'} aria-pressed={isPaused}>
+        {isPaused ? <Play size={19} fill="currentColor"/> : <Pause size={19}/>}
+      </button>
     </nav>
   </header>;
 }

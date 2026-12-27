@@ -1,37 +1,19 @@
-import { Play, Wrench } from 'lucide-react';
+import { Boxes, CircleDollarSign, Play, Trophy, Wrench } from 'lucide-react';
+import { MissionResultDialog } from './MissionResultDialog';
 
 interface WaveSummaryDialogProps {
-  wave: number;
-  score: number;
-  scrap: number;
-  inventoryCount: number;
-  onOpenHangar: () => void;
-  onContinue: () => void;
+  wave: number; score: number; scrap: number; inventoryCount: number;
+  onOpenHangar: () => void; onContinue: () => void;
 }
 
-export function WaveSummaryDialog({
-  wave, score, scrap, inventoryCount, onOpenHangar, onContinue,
-}: WaveSummaryDialogProps) {
-  return (
-    <div data-dialog-overlay="" className="fixed inset-0 z-40 flex items-center justify-center">
-      <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="wave-title"
-        className="wave-summary w-full max-w-lg">
-        <div className="wave-eyebrow">Kết quả chiến đấu</div>
-        <h2 id="wave-title">Hoàn thành đợt {wave - 1}</h2>
-        <div className="wave-stats">
-          <div><span>Điểm</span><strong>{score.toLocaleString()}</strong></div>
-          <div><span>Phế liệu</span><strong>{scrap.toLocaleString()}</strong></div>
-          <div><span>Linh kiện</span><strong>{inventoryCount} món</strong></div>
-        </div>
-        <div className="result-actions">
-          <button data-ui-button="standard" type="button" className="result-secondary" onClick={onOpenHangar}>
-            <Wrench className="w-4 h-4" /><span>Nâng cấp tàu tại xưởng</span>
-          </button>
-          <button data-ui-button="standard" type="button" className="result-primary" onClick={onContinue}>
-            <Play className="w-4 h-4 fill-current" /><span>Tiếp tục đợt {wave}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+export function WaveSummaryDialog({ wave, score, scrap, inventoryCount, onOpenHangar, onContinue }: WaveSummaryDialogProps) {
+  return <MissionResultDialog outcome="complete" title={'Hoàn thành đợt ' + String(Math.max(1, wave - 1)).padStart(2, '0')}
+    subtitle={'Đường bay đã thông. Chuẩn bị cho đợt ' + String(wave).padStart(2, '0') + '.'}
+    stats={[
+      { label: 'Tổng điểm', value: score, icon: Trophy },
+      { label: 'Phế liệu', value: scrap, icon: CircleDollarSign },
+      { label: 'Linh kiện trong kho', value: inventoryCount, icon: Boxes },
+    ]}
+    primary={{ label: 'Tiếp tục đợt ' + wave, onClick: onContinue, icon: Play }}
+    secondary={{ label: 'Mở xưởng', onClick: onOpenHangar, icon: Wrench }}/>;
 }

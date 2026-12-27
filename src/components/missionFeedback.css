@@ -1,0 +1,60 @@
+.mission-announcement {
+  --notice: #79d9ef; position: absolute; top: clamp(8px, 2.2vh, 22px); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; max-width: min(88%, 420px); padding: 9px 15px 9px 10px;
+  color: #eef7ff; border: 1px solid color-mix(in srgb, var(--notice) 43%, #22344c);
+  border-radius: 12px; background: linear-gradient(120deg, #142a40f5, #091626f2);
+  box-shadow: 0 5px 22px #0006, inset 0 1px #ffffff12; pointer-events: none; z-index: 12;
+}
+.mission-announcement--boss, .mission-announcement--ambush { --notice: #ffad72; }
+.mission-announcement--boss { top: clamp(52px, 8%, 70px); }
+.announcement-icon {
+  display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 10px;
+  color: var(--notice); background: color-mix(in srgb, var(--notice) 13%, #102036);
+  border: 1px solid color-mix(in srgb, var(--notice) 36%, #20334a);
+}
+.mission-announcement > div, .quick-swap-copy { display: grid; min-width: 0; gap: 2px; }
+.mission-announcement small, .quick-swap-copy small {
+  color: var(--notice, var(--swap-accent)); font-size: 10px; font-weight: 700; letter-spacing: .06em; line-height: 1.25;
+}
+.mission-announcement strong { font-size: clamp(14px, 1.35vw, 19px); font-weight: 700; line-height: 1.22; }
+.mission-announcement > div > span { color: #adc0d5; font-size: 12px; line-height: 1.35; }
+.mission-pause-indicator {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 13;
+  display: flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 12px;
+  color: #ffdb99; background: #142335ed; border: 1px solid #b48c4e; box-shadow: 0 8px 30px #0006;
+  font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: none;
+}
+.quick-swap {
+  position: absolute; z-index: 25; bottom: 48px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 9px; width: min(430px, calc(100% - 20px)); padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--swap-accent) 55%, #31465c); border-radius: 13px;
+  background: linear-gradient(130deg, #1c3049fa, #0a1728fa); box-shadow: 0 5px 24px #0008;
+}
+.quick-swap-art {
+  width: 50px; height: 44px; flex: none; border-radius: 8px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--swap-accent) 19%, #152339), #0b1727);
+}
+.quick-swap-copy { flex: 1; }
+.quick-swap-copy small { display: flex; align-items: center; gap: 4px; }
+.quick-swap-copy strong { color: #eff7ff; font-size: 14px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-swap-copy > span { color: #a6bbd0; font-size: 11px; line-height: 1.25; }
+.quick-swap-actions { display: flex; gap: 5px; flex: none; }
+.quick-swap-actions button {
+  display: grid; place-items: center; width: 43px; height: 43px; border-radius: 9px;
+  border: 1px solid #425a73; background: #1b2b40; color: #c7d7e7; cursor: pointer;
+}
+.quick-swap-actions button.replace { background: #f2c36e; border-color: #ffe0a2; color: #261b0e; }
+.quick-swap-actions button:focus-visible { outline: 2px solid #91e6ff; outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 900px) {
+  .quick-swap { bottom: 62px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .mission-announcement { top: 6px; padding: 5px 9px; gap: 7px; }
+  .mission-announcement--boss { top: 42px; }
+  .announcement-icon { width: 28px; height: 28px; }
+  .mission-announcement strong { font-size: 13px; }
+  .mission-announcement small, .mission-announcement > div > span { font-size: 10px; }
+  .quick-swap { bottom: 50px; padding: 4px 6px; }
+  .quick-swap-actions button { width: 36px; height: 36px; }
+  .quick-swap-art { width: 40px; height: 34px; }
+}

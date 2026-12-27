@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Crosshair,
   Magnet,
-  Sparkles,
   Zap,
 } from 'lucide-react';
 import { MissionHud } from './MissionHud';
+import { MissionAnnouncement, PauseIndicator, QuickSwapNotice, type MissionNotice } from './MissionFeedback';
 import { soundEngine } from '../audio/soundEngine';
 import { getRenderScale, mapPointerToPlayfield } from '../game/touchControls';
 import {
@@ -61,6 +61,9 @@ interface GameCanvasProps {
   score: number;
   scrap: number;
   isPaused: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  onEquipPart: (part: SalvagePart) => void;
   onUpdateLoadout: (newLoadout: ShipLoadout) => void;
   onAddInventoryPart: (part: SalvagePart) => void;
   onScoreAndScrapChange: (deltaScore: number, deltaScrap: number, defeatedCount: number) => void;
@@ -87,6 +90,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   score,
   scrap,
   isPaused,
+  muted,
+  onToggleMute,
+  onEquipPart,
   onUpdateLoadout,
   onAddInventoryPart,
   onScoreAndScrapChange,
@@ -126,9 +132,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     tractorActive: false,
     comboCount: 0,
     comboMultiplier: 1.0,
-    waveTitle: `ĐỢT ${wave}: ĐỘI HÌNH XUNG KÍCH`,
     enemiesRemaining: 0,
-    recentBanner: '' as string,
+    recentBanner: null as MissionNotice | null,
   });
 
   const [pendingSwapPart, setPendingSwapPart] = useState<SalvagePart | null>(null);
@@ -148,6 +153,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     onWaveComplete,
     onGameOver,
     onTogglePause,
+    onEquipPart,
   });
 
   useEffect(() => {
@@ -164,6 +170,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       onWaveComplete,
       onGameOver,
       onTogglePause,
+      onEquipPart,
     };
   }, [
     chassis,
@@ -178,6 +185,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     onWaveComplete,
     onGameOver,
     onTogglePause,
+    onEquipPart,
   ]);
 
   const triggerOverdriveRef = useRef<() => void>(() => {});
@@ -185,15 +193,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const handleAcceptPendingSwap = () => {
     const part = pendingSwapRef.current;
     if (!part) return;
-    const currentEquipped = propsRef.current.loadout[part.slot];
-    if (currentEquipped) {
-      propsRef.current.onAddInventoryPart(currentEquipped);
-    }
-    propsRef.current.onUpdateLoadout({
-      ...propsRef.current.loadout,
-      [part.slot]: part,
-    });
-    soundEngine.playSalvagePickup(true);
+    // The recovered part is already in inventory. The normal equip path
+    // removes it and returns the previous part exactly once.
+    pendingSwapRef.current = null;
+    propsRef.current.onEquipPart(part);
     setPendingSwapPart(null);
   };
 
@@ -295,7 +298,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     let waveCompleted = false;
     let waveClearDelay = 0;
     let bannerTimer = 2.6;
-    let currentBannerText = '';
+    let currentBanner: MissionNotice | null = null;
     let initialWaveEnemyCount = 0;
     let ambushSpawned = false;
 
@@ -304,7 +307,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const hpScale = 1 + (waveNum - 1) * 0.22;
       const countPerSide = Math.min(4, 2 + Math.floor(waveNum / 3));
 
-      currentBannerText = `⚠️ CẢNH BÁO: PHI ĐỘI TIẾP VIỆN ĐỘT KÍCH HAI CÁNH!`;
+      currentBanner = { kind: 'ambush', title: 'Phục kích hai cánh', detail: 'Phi đội tiếp viện đang tiến vào.' };
       bannerTimer = 2.6;
       screenShake = 0.25;
 
@@ -364,7 +367,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         const scale = 1 + (waveNum - 3) * 0.22;
         const bossHp = Math.round(profile.baseHp * scale);
 
-        currentBannerText = `CẢNH BÁO TRÙM: ${profile.name.toUpperCase()}`;
+        currentBanner = { kind: 'boss', title: profile.name, detail: 'Mục tiêu hạng nặng đã xuất hiện.' };
         bannerTimer = 3.5;
 
         enemies.push({
@@ -399,25 +402,25 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         }> = [
           {
             style: 'V_SPEARHEAD',
-            title: 'ĐỘI HÌNH MŨI GIÁO V-WEDGE XUNG KÍCH',
+            title: 'Đội hình mũi giáo',
           },
           {
             style: 'FORTRESS_PHALANX',
-            title: 'PHÁO ĐÀI KHIÊN LIÊN KẾT & BẮN TỈA QUANG TỬ',
+            title: 'Pháo đài khiên liên kết',
           },
           {
             style: 'PINCER_ORBIT',
-            title: 'GỌNG KÌM XOÁY KÉP BAO VÂY HAI CÁNH',
+            title: 'Gọng kìm hai cánh',
           },
           {
             style: 'GALACTIC_RING',
-            title: 'VÒNG XOÁY THIÊN HÀ ĐỒNG TÂM',
+            title: 'Vòng xoáy đồng tâm',
           },
         ];
 
         const chosenTemplate =
           tacticalTemplates[(waveNum - 1) % tacticalTemplates.length];
-        currentBannerText = `WAVE ${waveNum}: ${chosenTemplate.title}`;
+        currentBanner = { kind: 'wave', title: 'Đợt ' + String(waveNum).padStart(2, '0'), detail: chosenTemplate.title };
         bannerTimer = 3.0;
 
         const hpScale = 1 + (waveNum - 1) * 0.22;
@@ -624,7 +627,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       withShockwave = false,
       shockRadius = 48
     ) => {
-      if (floatingText) {
+      if (floatingText && particles.filter(p => p.text).length < 4) {
         particles.push({
           x,
           y: y - 12,
@@ -749,13 +752,21 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         enemy.hp -= 55;
         enemy.hitFlash = 0.22;
       }
-      spawnParticles(ship.x, ship.y, '#F59E0B', 38, 'SIÊU QUÁ NHIỆT OVERDRIVE!', true, 160);
+      spawnParticles(ship.x, ship.y, '#F59E0B', 38, 'Overdrive', true, 160);
     };
 
     triggerOverdriveRef.current = activateOverdriveNova;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
+      if (e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea, [role="dialog"]')
+        && (e.code === 'Space' || e.key === 'Enter')) return;
+      if ((k === 'p' || e.key === 'Escape') && !e.repeat) {
+        e.preventDefault();
+        propsRef.current.onTogglePause();
+        return;
+      }
+      if (propsRef.current.isPaused || e.repeat) return;
       keys[k] = true;
       if (k === 'w' || k === 'a' || k === 's' || k === 'd' || e.key.startsWith('Arrow')) {
         usingMouse = false;
@@ -766,9 +777,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
       if (k === 'c') {
         setAutoFire((prev) => !prev);
-      }
-      if (k === 'p' || e.key === 'Escape') {
-        propsRef.current.onTogglePause();
       }
       if (k === 'f' && pendingSwapRef.current) {
         handleAcceptPendingSwap();
@@ -887,7 +895,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         enemy.y,
         enemy.isBoss ? '#EF4444' : '#F59E0B',
         enemy.isBoss ? 56 : 20,
-        comboMult > 1.2 ? `x${comboMult.toFixed(2)} COMBO!` : undefined,
+        comboMult > 1.2 && ship.comboCount % 3 === 0 ? `Combo ×${comboMult.toFixed(2)}` : undefined,
         true,
         enemy.isBoss ? 180 : 54
       );
@@ -959,7 +967,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         }
         if (ship.heat >= 100) {
           ship.overheated = true;
-          spawnParticles(ship.x, ship.y - 20, '#EF4444', 12, 'QUÁ NHIỆT VŨ KHÍ!', true, 45);
+          spawnParticles(ship.x, ship.y - 20, '#EF4444', 12, 'Quá nhiệt', true, 45);
         }
       }
 
@@ -1168,7 +1176,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           ship.y - 24,
           rarityColor,
           22,
-          `+GẮN MỚI: ${part.name.toUpperCase()}!`,
+          'Đã lắp linh kiện',
           true,
           75
         );
@@ -1191,7 +1199,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           ship.y - 24,
           '#10B981',
           26,
-          `TIẾN HÓA ${SLOT_LABELS[part.slot].short.toUpperCase()} CẤP ${nextTier}!`,
+          `Nâng cấp · C${nextTier}`,
           true,
           85
         );
@@ -1205,7 +1213,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ship.y - 24,
         rarityColor,
         18,
-        `THU THẬP: ${part.name} (NHẤN [F] ĐỂ GẮN NGAY)`,
+        undefined,
         true,
         65
       );
@@ -1496,7 +1504,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               e.y,
               '#EF4444',
               36,
-              'CẢNH BÁO: TRÙM KÍCH HOẠT PHASE 2 QUÁ TẢI!',
+              'Trùm · Giai đoạn 2',
               true,
               150
             );
@@ -1817,7 +1825,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                       tp.y,
                       '#F97316',
                       38,
-                      '💥 NỔ THÙNG NHIỆT HẠCH DIỆN RỘNG!',
+                      'Nổ nhiệt hạch',
                       true,
                       185
                     );
@@ -1867,7 +1875,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                       tp.y,
                       '#38BDF8',
                       28,
-                      '🛰️ TIẾP TẾ: +LINH KIỆN · +30% OVERDRIVE!',
+                      'Tiếp tế · +30% Overdrive',
                       true,
                       135
                     );
@@ -1912,7 +1920,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                         maxLife: 20,
                         magnetized: false,
                       });
-                      spawnParticles(lwX, lwY, '#F59E0B', 30, 'BẮN RỜI CÁNH PHÁO TRÙM!', true, 120);
+                      spawnParticles(lwX, lwY, '#F59E0B', 30, 'Cánh trùm bị phá', true, 120);
                     }
                     break;
                   }
@@ -1941,7 +1949,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                         maxLife: 20,
                         magnetized: false,
                       });
-                      spawnParticles(rwX, rwY, '#F59E0B', 30, 'BẮN RỜI CÁNH PHÁO TRÙM!', true, 120);
+                      spawnParticles(rwX, rwY, '#F59E0B', 30, 'Cánh trùm bị phá', true, 120);
                     }
                     break;
                   }
@@ -1959,18 +1967,18 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 if (p.element === 'VOLT' && (e.kind === 'ARMORED_HEN' || e.shieldLinked)) {
                   effectiveDmg = Math.round(effectiveDmg * 1.35);
                   e.shieldLinked = false;
-                  if (Math.random() < 0.35) counterCallout = '⚡ KHẮC HỆ: PHÁ GIÁP!';
+                  if (Math.random() < 0.35) counterCallout = 'Phá giáp';
                 } else if (p.element === 'CRYO' && e.kind === 'ROOSTER_JET') {
                   effectiveDmg = Math.round(effectiveDmg * 1.4);
                   if (e.diveState === 'DIVING' || e.diveState === 'TELEGRAPH') {
                     e.diveState = 'RETURNING';
-                    counterCallout = '❄️ ĐÓNG BĂNG ĐỘNG CƠ!';
+                    counterCallout = 'Đóng băng động cơ';
                   }
                 } else if (p.element === 'LASER' && e.kind === 'LASER_COCKATRICE') {
                   effectiveDmg = Math.round(effectiveDmg * 1.35);
                   if ((e.sniperChargeTimer ?? 0) > 0) {
                     e.sniperChargeTimer = 0;
-                    counterCallout = '💠 NGẮT TIA BẮN TỈA!';
+                    counterCallout = 'Ngắt tia bắn tỉa';
                   }
                 } else if (
                   p.element === 'PLASMA' &&
@@ -2177,7 +2185,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           const nextHeat = Math.round(ship.heat);
           const nextOd = Math.round(ship.overdriveEnergy);
           const nextOdActive = ship.overdriveTimer > 0;
-          const nextBanner = bannerTimer > 0 ? currentBannerText : '';
+          const nextBanner = bannerTimer > 0 ? currentBanner : null;
           setHudState((prev) => {
             if (
               prev.hp === nextHp &&
@@ -2207,7 +2215,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               tractorActive: isTractorActive,
               comboCount: ship.comboCount,
               comboMultiplier: comboMult,
-              waveTitle: currentBannerText,
               enemiesRemaining: enemies.length,
               recentBanner: nextBanner,
             };
@@ -2377,13 +2384,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.stroke();
 
         // Boss Name & Phase Tag
-        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillStyle = isEmperor ? '#FACC15' : '#F97316';
         ctx.fillText(
-          `${activeBoss.name.toUpperCase()} ${isEnraged ? '[PHASE 2: QUÁ TẢI]' : '[PHASE 1]'}`,
+          `${activeBoss.name} · Pha ${isEnraged ? '2' : '1'}`,
           bx,
-          by - 2
+          by - 2,
+          250
         );
 
         // Wing Status Telemetry on Right
@@ -2392,9 +2400,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         const rwAlive = (activeBoss.rightWingHp ?? 0) > 0;
         ctx.fillStyle = lwAlive && rwAlive ? '#94A3B8' : '#10B981';
         ctx.fillText(
-          `CÁNH TRÁI: ${lwAlive ? 'CÒN' : 'GÃY'} | CÁNH PHẢI: ${rwAlive ? 'CÒN' : 'GÃY'}`,
+          `Cánh ${Number(lwAlive) + Number(rwAlive)}/2`,
           bx + barW,
-          by - 2
+          by - 2,
+          150
         );
 
         // Main Segmented Boss HP Track
@@ -2446,39 +2455,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   return (
     <div className="game-arena-shell w-full max-w-[1440px] h-full mx-auto px-2 sm:px-3 lg:px-4 py-1 lg:py-2 flex flex-col gap-1 lg:gap-2 min-h-0 overflow-hidden">
       <MissionHud wave={wave} readings={hudState} loadout={loadout} canOverdrive={canOverdrive}
+        isPaused={isPaused} muted={muted} onToggleMute={onToggleMute}
         onOverdrive={() => triggerOverdriveRef.current()} onHome={onReturnHome}
         onHangar={onOpenHangar} onPause={onTogglePause} />
-
-      {/* Quick-Swap Notification Bar */}
-      {pendingSwapPart && (
-        <div className="flex items-center justify-between gap-4 px-4 py-2 bg-slate-900 border border-amber-500/60 rounded-xl">
-          <div className="flex items-center gap-2 text-xs">
-            <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-            <span className="text-slate-200">
-              Vừa nhặt linh kiện mới:{' '}
-              <strong className="text-amber-300">
-                {pendingSwapPart.name} (Cấp {pendingSwapPart.tier} ·{' '}
-                {ELEMENT_META[pendingSwapPart.element].name})
-              </strong>{' '}
-              cho khe {SLOT_LABELS[pendingSwapPart.slot].short}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button data-ui-button="hud"
-              onClick={handleAcceptPendingSwap}
-              className="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs rounded-lg whitespace-nowrap cursor-pointer"
-            >
-              [Phím F] Gắn Thay Thế Ngay
-            </button>
-            <button data-ui-button="hud"
-              onClick={() => setPendingSwapPart(null)}
-              className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg whitespace-nowrap cursor-pointer"
-            >
-              Giữ Trong Kho
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Main Arena Canvas Container — fits 100% inside landscape phone viewport */}
       <div className="playfield-viewport relative flex-1 min-h-0 w-full flex items-center justify-center mx-auto bg-[#090D16] border border-slate-800 rounded-xl lg:rounded-2xl overflow-hidden shadow-2xl">
@@ -2490,19 +2469,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           Xoay ngang để mở rộng chiến trường
         </div>
 
-        {/* Wave Announcement Overlay */}
-        {hudState.recentBanner && (
-          <div className="wave-banner pointer-events-none absolute top-3 sm:top-6 lg:top-8 inset-x-0 flex justify-center px-2">
-            <div className="px-3.5 sm:px-5 lg:px-6 py-1 sm:py-2 lg:py-2.5 bg-slate-950/85 border border-slate-700 rounded-xl text-center">
-              <div className="text-xs sm:text-sm lg:text-base font-bold font-display text-amber-400 tracking-wide">
-                {hudState.recentBanner}
-              </div>
-              <div className="hidden lg:block text-xs text-slate-400 mt-0.5">
-                Nhả chuột bắn hoặc nhấn giữ [Shift / E] để bật Tia Nam Châm hút Linh Kiện rơi ra
-              </div>
-            </div>
-          </div>
-        )}
+        {!isPaused && hudState.recentBanner && <MissionAnnouncement notice={hudState.recentBanner}/>}
+        {isPaused && <PauseIndicator/>}
+        {!isPaused && pendingSwapPart && <QuickSwapNotice part={pendingSwapPart} onReplace={handleAcceptPendingSwap}
+          onStore={() => { pendingSwapRef.current = null; setPendingSwapPart(null); }}/>}
 
         {/* Mobile Touch Controls Overlay (shown on phones & compact screens < lg) */}
         <div className="touch-game-controls absolute bottom-3 left-3 items-center gap-2 z-20">

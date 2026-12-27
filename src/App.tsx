@@ -8,16 +8,12 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import {
-  RotateCcw,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
 import { soundEngine } from './audio/soundEngine';
 import { hapticLight, hapticMedium } from './utils/haptics';
 import { CodexModal } from './components/CodexModal';
 import { GameCanvas } from './components/GameCanvas';
 import { WaveSummaryDialog } from './components/WaveSummaryDialog';
+import { CampaignEndDialog } from './components/MissionResultDialog';
 import { HangarModal } from './components/HangarModal';
 import { CinematicHome } from './components/CinematicHome';
 import {
@@ -436,6 +432,9 @@ export default function App() {
             score={score}
             scrap={scrap}
             isPaused={gameState !== 'PLAYING'}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onEquipPart={handleEquipPart}
             onUpdateLoadout={setLoadout}
             onAddInventoryPart={(part) => {
               setInventory((prev) => [part, ...prev]);
@@ -452,52 +451,13 @@ export default function App() {
             }}
             onGameOver={() => setGameState('GAME_OVER')}
             onTogglePause={() =>
-              setGameState((st) => (st === 'PAUSED' ? 'PLAYING' : 'PAUSED'))
+              setGameState((st) => st === 'PAUSED' ? 'PLAYING' : st === 'PLAYING' ? 'PAUSED' : st)
             }
             onOpenHangar={() => openHangar()}
             onReturnHome={() => setGameState('TITLE_MENU')}
           />
         )}
       </main>
-
-      {/* Pause Modal */}
-      {gameState === 'PAUSED' && (
-        <div data-dialog-overlay="" className="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="pause-title" className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 text-left space-y-4 my-auto">
-            <h2 id="pause-title" className="text-xl sm:text-2xl font-bold text-slate-100">Tạm dừng</h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Tiếp tục trận đấu hoặc mở xưởng để điều chỉnh trang bị.
-            </p>
-            <div className="flex flex-col gap-2">
-              <button data-ui-button="standard"
-                onClick={() => setGameState('PLAYING')}
-                className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl cursor-pointer"
-              >
-                Tiếp tục chiến đấu
-              </button>
-              <button data-ui-button="standard"
-                onClick={() => openHangar()}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl cursor-pointer"
-              >
-                Mở xưởng trang bị
-              </button>
-              <button data-ui-button="standard"
-                onClick={toggleMute}
-                className="w-full py-2.5 bg-slate-800/70 hover:bg-slate-700 text-slate-200 font-medium text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-                <span>{muted ? 'Bật âm thanh' : 'Tắt âm thanh'}</span>
-              </button>
-              <button data-ui-button="standard"
-                onClick={() => setGameState('TITLE_MENU')}
-                className="w-full py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-400 text-sm rounded-xl border border-slate-800 cursor-pointer"
-              >
-                Về màn hình chính
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Wave Summary Modal */}
       {gameState === 'WAVE_SUMMARY' && (
@@ -511,61 +471,10 @@ export default function App() {
         />
       )}
 
-      {/* Game Over Modal */}
       {gameState === 'GAME_OVER' && (
-        <div data-dialog-overlay="" className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div data-dialog-panel="" role="dialog" aria-modal="true" aria-labelledby="gameover-title" className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-8 text-left space-y-6">
-            <div className="text-xs font-semibold text-red-400">
-              CHIẾN CƠ BỊ HẠ GỤC
-            </div>
-            <h2 id="gameover-title" className="text-3xl font-bold text-slate-100">
-              Tổng kết chiến dịch
-            </h2>
-
-            <div className="grid grid-cols-2 gap-3 p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono tabular-nums text-left">
-              <div>
-                <div className="text-xs text-slate-400">Điểm Đạt Được</div>
-                <div className="text-lg font-bold text-amber-400">
-                  {score.toLocaleString()}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-400">Kỷ Lục Cao Nhất</div>
-                <div className="text-lg font-bold text-emerald-400">
-                  {highScore.toLocaleString()}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-400">Gà Tiêu Diệt</div>
-                <div className="text-base font-bold text-slate-200">
-                  {chickensDefeated}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs text-slate-400">Linh Kiện Thu Thập</div>
-                <div className="text-base font-bold text-sky-300">
-                  {partsSalvaged}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button data-ui-button="standard"
-                onClick={() => setGameState('PLAYING')}
-                className="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Chơi lại đợt {wave}</span>
-              </button>
-              <button data-ui-button="standard"
-                onClick={handleRestartFull}
-                className="flex-1 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl whitespace-nowrap cursor-pointer"
-              >
-                Chơi mới từ đợt 1
-              </button>
-            </div>
-          </div>
-        </div>
+        <CampaignEndDialog wave={wave} score={score} highScore={highScore}
+          defeated={chickensDefeated} salvaged={partsSalvaged}
+          onRetry={() => setGameState('PLAYING')} onRestart={handleRestartFull}/>
       )}
 
       {/* Hangar Workshop Modal */}

@@ -2454,7 +2454,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
   return (
     <div className="game-arena-shell w-full max-w-[1440px] h-full mx-auto px-2 sm:px-3 lg:px-4 py-1 lg:py-2 flex flex-col gap-1 lg:gap-2 min-h-0 overflow-hidden">
-      <MissionHud wave={wave} readings={hudState} loadout={loadout} canOverdrive={canOverdrive}
+      <MissionHud wave={wave} score={score} readings={hudState} loadout={loadout} canOverdrive={canOverdrive}
         isPaused={isPaused} muted={muted} onToggleMute={onToggleMute}
         onOverdrive={() => triggerOverdriveRef.current()} onHome={onReturnHome}
         onHangar={onOpenHangar} onPause={onTogglePause} />
@@ -2491,7 +2491,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             onMouseDown={() => setTractorHold(true)}
             onMouseUp={() => setTractorHold(false)}
             onMouseLeave={() => setTractorHold(false)}
-            className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none touch-none ${
+            data-active={tractorHold || hudState.tractorActive}
+            className={`mission-control min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none touch-none ${
               tractorHold || hudState.tractorActive
                 ? 'bg-sky-900/90 border-sky-300 text-sky-100'
                 : 'bg-slate-950/88 border-slate-700/80 text-slate-200'
@@ -2507,14 +2508,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               setAutoFire((v) => !v);
               void hapticLight();
             }}
-            className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none ${
+            data-active={autoFire}
+            className={`mission-control min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none ${
               autoFire
                 ? 'bg-emerald-900/90 border-emerald-400 text-emerald-100'
                 : 'bg-slate-950/88 border-slate-700/80 text-slate-300'
             }`}
           >
             <Crosshair className="w-3.5 h-3.5" />
-            <span>{autoFire ? 'Tự Bắn: BẬT' : 'Tự Bắn'}</span>
+            <span>{autoFire ? 'Tự bắn · Bật' : 'Tự bắn'}</span>
           </button>
         </div>
 
@@ -2523,7 +2525,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             type="button"
             onClick={() => triggerOverdriveRef.current()}
             disabled={!canOverdrive}
-            className={`min-h-11 px-3.5 py-2 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 select-none ${
+            data-active={hudState.overdriveActive || canOverdrive}
+            className={`mission-control min-h-11 px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 select-none ${
               hudState.overdriveActive
                 ? 'bg-amber-600/90 border-amber-200 text-white'
                 : canOverdrive
@@ -2536,7 +2539,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               {hudState.overdriveActive
                 ? 'NOVA!'
                 : canOverdrive
-                  ? 'OVERDRIVE'
+                  ? 'Overdrive'
                   : `${hudState.overdriveEnergy}%`}
             </span>
           </button>
@@ -2545,13 +2548,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         {/* Bottom Tactical Controls Bar inside Canvas Footer (desktop) */}
         <div className="desktop-game-controls pointer-events-none absolute bottom-3 inset-x-4 items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-3 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800/80">
-            <span>Di chuyển: Chuột / WASD</span>
+            <span>Di chuyển · Chuột / WASD</span>
             <span>·</span>
-            <span>Tự Bắn: Phím C ({autoFire ? 'BẬT' : 'TẮT'})</span>
+            <span>Tự bắn · C ({autoFire ? 'Bật' : 'Tắt'})</span>
             <span>·</span>
             <span className={hudState.tractorActive ? 'text-sky-300 font-semibold' : ''}>
               <Magnet className="w-3.5 h-3.5 inline mr-1" />
-              Tia Hút: {hudState.tractorActive ? 'ĐANG BẬT' : 'Nhả súng / Giữ Shift'}
+              Tia hút · {hudState.tractorActive ? 'Đang bật' : 'Nhả súng / Giữ Shift'}
             </span>
           </div>
 
@@ -2564,9 +2567,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 <span>·</span>
               </>
             )}
-            <span className="text-slate-300">ĐIỂM: {score.toLocaleString()}</span>
-            <span>·</span>
-            <span className="text-amber-400">SCRAP: {scrap}</span>
+            <span className="text-amber-400">Phế liệu · {scrap.toLocaleString('vi-VN')}</span>
             {metrics.activeSynergies.length > 0 && (
               <>
                 <span>·</span>

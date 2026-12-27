@@ -21,7 +21,7 @@
   background: linear-gradient(145deg, color-mix(in srgb, var(--result-accent) 18%, #15253b), #122036);
 }
 .result-kicker { color: var(--result-accent); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.mission-result .result-hero h2 { margin: 3px 0 0; font-size: clamp(1.35rem, 3vw, 2.15rem); font-weight: 750; line-height: 1.18; }
+.mission-result .result-hero h2 { margin: 3px 0 0; font-family: "Exo 2", "Be Vietnam Pro", sans-serif; font-size: clamp(1.5rem, 3vw, 2.3rem); font-weight: 700; line-height: 1.2; }
 .result-hero p { margin: 5px 0 0; color: #b3c4d6; font-size: .87rem; line-height: 1.5; }
 .result-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin: 20px 0; }
 .result-metric {

@@ -78,6 +78,25 @@
 
 html, body, #root { height: 100%; }
 
+/* Match the in-flight controls to the mission header. */
+.touch-game-controls .mission-control[data-ui-button] {
+  min-height: 44px; padding: 8px 13px; gap: 7px;
+  color: #d8e7f6; background: #102035ed; border: 1px solid #3b526b;
+  border-radius: 11px; font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 13px; line-height: 1.2; font-weight: 600; letter-spacing: 0;
+  box-shadow: 0 3px 12px #020b1880;
+}
+.touch-game-controls .mission-control[data-active="true"][data-ui-button] {
+  color: #ffe0a1; background: #30271ded; border-color: #b58a4d;
+}
+.touch-game-controls .mission-control:disabled { color: #a0b1c5; }
+.desktop-game-controls { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 12px; }
+.desktop-game-controls .font-mono { font-family: "Exo 2", "Be Vietnam Pro", sans-serif; font-weight: 600; }
+.mission-tractor-state { color: #85def4; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch-game-controls .mission-control[data-ui-button] { min-height: 36px; padding: 5px 9px; font-size: 12px; }
+}
+
 @media (orientation: portrait) and (max-width: 767px) {
   .playfield-viewport { align-items: flex-start; }
   .touch-game-controls {

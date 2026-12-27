@@ -1,4 +1,4 @@
-import { ArrowUpLeft, ArrowUpRight, Cpu, Crosshair, Flame, House, Pause, Play, Radar, Volume2, VolumeX, Wrench, Zap } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Cpu, Crosshair, Flame, House, Magnet, Pause, Play, Radar, Trophy, Volume2, VolumeX, Wrench, Zap } from 'lucide-react';
 import { ELEMENT_META, SLOT_LABELS } from '../game/salvageData';
 import type { ShipLoadout, SlotType } from '../game/types';
 import './missionHud.css';
@@ -9,7 +9,7 @@ type HudReadings = {
   comboMultiplier: number; enemiesRemaining: number; tractorActive: boolean;
 };
 type Props = {
-  wave: number; readings: HudReadings; loadout: ShipLoadout; canOverdrive: boolean;
+  wave: number; score: number; readings: HudReadings; loadout: ShipLoadout; canOverdrive: boolean;
   isPaused: boolean; muted: boolean; onToggleMute: () => void;
   onOverdrive: () => void; onHome: () => void; onHangar: () => void; onPause: () => void;
 };
@@ -30,16 +30,21 @@ function Gauge({ label, value, max, tone }: { label: string; value: number; max:
   </div>;
 }
 
-export function MissionHud({ wave, readings: h, loadout, canOverdrive, isPaused, muted, onToggleMute, onOverdrive, onHome, onHangar, onPause }: Props) {
+export function MissionHud({ wave, score, readings: h, loadout, canOverdrive, isPaused, muted, onToggleMute, onOverdrive, onHome, onHangar, onPause }: Props) {
   const golden = h.heat >= 75 && h.heat <= 98 && !h.overheated;
   const power = h.overdriveActive ? 100 : percent(h.overdriveEnergy, 100);
   return <header className="mission-hud" aria-label="Thông tin nhiệm vụ">
     <div className="mission-id">
       <div className="mission-id-icon"><Radar size={19} strokeWidth={1.8} /></div>
       <div><span className="mission-eyebrow">Nhiệm vụ</span><strong>Đợt {String(wave).padStart(2, '0')}</strong>
-        <div className="mission-status"><span><Crosshair size={11} /> {h.enemiesRemaining} mục tiêu</span>
-          {h.comboMultiplier > 1 ? <strong>×{h.comboMultiplier.toFixed(2)}</strong> : h.tractorActive ? <span>Đang hút</span> : null}</div>
+        <div className="mission-status"><span><Crosshair size={12} /> {h.enemiesRemaining} mục tiêu</span>
+          {h.tractorActive && <span className="mission-tractor-state" title="Tia hút đang bật" aria-label="Tia hút đang bật"><Magnet size={12}/></span>}</div>
       </div>
+    </div>
+    <div className="mission-score" title={`Điểm: ${score.toLocaleString('vi-VN')}`}>
+      <span><Trophy size={13}/> Điểm</span>
+      <strong>{score >= 1000000 ? new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(score) : score.toLocaleString('vi-VN')}</strong>
+      {h.comboMultiplier > 1 && <small>×{h.comboMultiplier.toFixed(2)}</small>}
     </div>
     <div className="mission-vitals">
       <Gauge label="Giáp" value={h.hp} max={h.maxHp} tone="hull" />

@@ -2631,7 +2631,7 @@ export function drawParticlesAndArcs(
     const p = particles[i];
     if (p.text) {
       if (!fontSet) {
-        ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
+        ctx.font = '600 14px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         fontSet = true;
@@ -2644,12 +2644,12 @@ export function drawParticlesAndArcs(
       const x = Math.max(w / 2 + 4, Math.min(width - w / 2 - 4, p.x));
       let y = Math.max(12, Math.min(height - 12, p.y));
       for (let attempt = 0; attempt < 4; attempt++) {
-        if (!labels.some(l => Math.abs(l.y - y) < 21 && Math.abs(l.x - x) < (l.w + w) / 2 + 3)) break;
-        y = Math.max(12, y - 22);
+        if (!labels.some(l => Math.abs(l.y - y) < 24 && Math.abs(l.x - x) < (l.w + w) / 2 + 3)) break;
+        y = Math.max(13, y - 25);
       }
       labels.push({ x, y, w });
       ctx.fillStyle = 'rgba(5, 15, 29, .86)';
-      ctx.beginPath(); ctx.roundRect(x - w / 2, y - 10, w, 20, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x - w / 2, y - 11, w, 22, 6); ctx.fill();
       ctx.fillStyle = p.color;
       ctx.fillText(p.text, x, y, w - 10);
     } else if (p.kind === 'SHARD') {
